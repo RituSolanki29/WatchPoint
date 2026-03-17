@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "462122376113",
+    "project_id": "watchpoint-ed2bc",
+    "storage_bucket": "watchpoint-ed2bc.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:462122376113:android:71c3066f8060f8a457fb90",
+        "android_client_info": {
+          "package_name": "com.watchpoint.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDiiTogc7K27J054SWNLWaPfsFIyxKZQg0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
