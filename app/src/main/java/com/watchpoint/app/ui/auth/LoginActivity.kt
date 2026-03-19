@@ -17,6 +17,9 @@ class LoginActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        binding = ActivityLoginBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+
         prefs = getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
 
         // If already logged in → Skip login screen
@@ -24,9 +27,6 @@ class LoginActivity : AppCompatActivity() {
             goToHome()
             return
         }
-
-        binding = ActivityLoginBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         // Clear errors when user edits
         binding.etUsername.setOnFocusChangeListener { _, _ ->

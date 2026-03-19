@@ -44,14 +44,22 @@ class HomeActivity : AppCompatActivity() {
         // Logout
         binding.tvLogout.setOnClickListener {
 
-            prefs.edit().apply {
-                putBoolean("is_logged_in", false)
-            }
+            prefs.edit().putBoolean("is_logged_in", false).apply()
 
-            startActivity(Intent(this, LoginActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            })
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+
+            startActivity(intent)
             finish()
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+
+        val username = prefs.getString("name", "User") ?: "User"
+        binding.tvWelcome.text = getString(R.string.welcome_text, username)
+    }
+
+
 }
