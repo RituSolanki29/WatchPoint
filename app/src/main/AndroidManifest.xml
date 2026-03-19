@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
     <!-- Camera -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature
@@ -15,7 +17,6 @@
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
 
-    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
@@ -24,21 +25,18 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.WatchPoint">
 
-        <!-- Opens first, decides where to go -->
+        <!-- Login Screen (Launcher Activity) -->
         <activity
-            android:name=".MainActivity"
-            android:exported="true">
+            android:name=".ui.auth.LoginActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
 
-        <!-- Login Screen -->
-        <activity
-            android:name=".ui.auth.LoginActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"/>
+        </activity>
 
         <!-- Register Screen -->
         <activity
@@ -48,11 +46,12 @@
 
         <!-- Home Dashboard -->
         <activity
-            android:name=".HomeActivity"
+            android:name=".ui.main.HomeActivity"
             android:exported="false"/>
 
+        <!-- Profile Screen -->
         <activity
-            android:name=".ProfileActivity"
+            android:name=".ui.main.ProfileActivity"
             android:exported="false"/>
 
     </application>

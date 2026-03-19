@@ -6,8 +6,8 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.watchpoint.app.HomeActivity
 import com.watchpoint.app.databinding.ActivityLoginBinding
+import com.watchpoint.app.ui.main.HomeActivity
 
 class LoginActivity : AppCompatActivity() {
 
@@ -28,8 +28,18 @@ class LoginActivity : AppCompatActivity() {
         binding = ActivityLoginBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // Sign In
+        // Clear errors when user edits
+        binding.etUsername.setOnFocusChangeListener { _, _ ->
+            binding.tilUsername.error = null
+        }
+
+        binding.etPassword.setOnFocusChangeListener { _, _ ->
+            binding.tilPassword.error = null
+        }
+
+        // Sign In button
         binding.btnSignIn.setOnClickListener {
+
             val username = binding.etUsername.text.toString().trim()
             val password = binding.etPassword.text.toString().trim()
 
@@ -39,7 +49,7 @@ class LoginActivity : AppCompatActivity() {
             loginUser(username, password)
         }
 
-        // Go to Register
+        // Go to Register page
         binding.tvSignUp.setOnClickListener {
             startActivity(Intent(this, RegisterActivity::class.java))
         }
@@ -60,9 +70,14 @@ class LoginActivity : AppCompatActivity() {
         val savedPassword = prefs.getString("password", null)
 
         when {
-            savedUsername == null -> {
+
+            savedUsername == null || savedPassword == null -> {
                 showLoading(false)
-                binding.tilUsername.error = "No account found. Please register first."
+                Toast.makeText(
+                    this,
+                    "No account found. Please register first.",
+                    Toast.LENGTH_LONG
+                ).show()
             }
 
             username != savedUsername -> {
@@ -76,11 +91,17 @@ class LoginActivity : AppCompatActivity() {
             }
 
             else -> {
-                // ✅ Success
+                // Successful login
                 prefs.edit().putBoolean("is_logged_in", true).apply()
 
                 showLoading(false)
-                Toast.makeText(this, "Welcome back, $username! 👋", Toast.LENGTH_SHORT).show()
+
+                Toast.makeText(
+                    this,
+                    "Welcome back, $username 👋",
+                    Toast.LENGTH_SHORT
+                ).show()
+
                 goToHome()
             }
         }
@@ -102,7 +123,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         if (password.length < 6) {
-            binding.tilPassword.error = "Minimum 6 characters"
+            binding.tilPassword.error = "Minimum 6 characters required"
             return false
         }
 
@@ -110,14 +131,19 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun showLoading(show: Boolean) {
+
         binding.progressBar.visibility = if (show) View.VISIBLE else View.GONE
         binding.btnSignIn.isEnabled = !show
     }
 
     private fun goToHome() {
-        startActivity(Intent(this, HomeActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        })
+
+        startActivity(
+            Intent(this, HomeActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            }
+        )
+
         finish()
     }
 }
