@@ -13,7 +13,6 @@ class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
     private lateinit var prefs: SharedPreferences
-    private var isSafetyModeOn = false  // Track toggle state
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -23,29 +22,18 @@ class HomeActivity : AppCompatActivity() {
 
         prefs = getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
 
-        // Show username
+        // Show username (FIXED)
         val username = prefs.getString("name", "User") ?: "User"
         binding.tvWelcome.text = getString(R.string.welcome_text, username)
 
-        // Profile Icon — disabled until ProfileActivity is created
+        // Open Profile Screen
         binding.ivProfileIcon.setOnClickListener {
-            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, ProfileActivity::class.java))
         }
 
-        // Safety Mode Toggle — FIXED
+        // Safety Mode
         binding.btnSafetyMode.setOnClickListener {
-            isSafetyModeOn = !isSafetyModeOn  // flip the state
-            if (isSafetyModeOn) {
-                binding.btnSafetyMode.text = "Safety Mode: ON"
-                binding.btnSafetyMode.setBackgroundColor(0xFF1B5E20.toInt()) // dark green
-                binding.tvStatus.text = "Safety monitoring active"
-                Toast.makeText(this, "Safety Mode Activated", Toast.LENGTH_SHORT).show()
-            } else {
-                binding.btnSafetyMode.text = "Safety Mode: OFF"
-                binding.btnSafetyMode.setBackgroundColor(0xFF1F2A44.toInt()) // original dark
-                binding.tvStatus.text = "Safety monitoring inactive"
-                Toast.makeText(this, "Safety Mode Deactivated", Toast.LENGTH_SHORT).show()
-            }
+            Toast.makeText(this, "Safety Mode Activated", Toast.LENGTH_SHORT).show()
         }
 
         // Emergency Button
@@ -53,7 +41,7 @@ class HomeActivity : AppCompatActivity() {
             Toast.makeText(this, "Emergency Alert Triggered!", Toast.LENGTH_SHORT).show()
         }
 
-        // Logout — FIXED
+        // Logout
         binding.tvLogout.setOnClickListener {
             prefs.edit()
                 .putBoolean("is_logged_in", false)

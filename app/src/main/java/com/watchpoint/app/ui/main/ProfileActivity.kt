@@ -35,7 +35,7 @@ class ProfileActivity : AppCompatActivity() {
         }
     }
 
-    // Gallery launcher (FIXED - no deprecated API)
+    // Gallery launcher (FIXED)
     private val galleryLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
@@ -73,7 +73,13 @@ class ProfileActivity : AppCompatActivity() {
             .setItems(arrayOf("📷 Take Photo", "🖼️ Choose from Gallery")) { _, which ->
                 when (which) {
                     0 -> cameraLauncher.launch(Intent(MediaStore.ACTION_IMAGE_CAPTURE))
-                    1 -> galleryLauncher.launch(Intent(Intent.ACTION_PICK))
+                    1 -> {
+                        val intent = Intent(
+                            Intent.ACTION_PICK,
+                            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                        )
+                        galleryLauncher.launch(intent)
+                    }
                 }
             }
             .show()
@@ -137,7 +143,6 @@ class ProfileActivity : AppCompatActivity() {
         val stream = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, 50, stream)
         val base64 = Base64.encodeToString(stream.toByteArray(), Base64.DEFAULT)
-
         prefs.edit().putString("profile_photo", base64).apply()
     }
 }

@@ -4,21 +4,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#101726">
+    android:background="#0D1321">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="20dp">
 
         <!-- TOP BAR -->
-        <LinearLayout
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="24dp">
+            android:layout_marginBottom="20dp">
 
             <TextView
                 android:id="@+id/tvBack"
@@ -26,17 +24,17 @@
                 android:layout_height="wrap_content"
                 android:text="←"
                 android:textColor="#FFFFFF"
-                android:textSize="26sp"/>
+                android:textSize="26sp"
+                android:layout_alignParentStart="true"/>
 
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
                 android:text="My Profile"
                 android:textColor="#FFFFFF"
                 android:textSize="20sp"
                 android:textStyle="bold"
-                android:layout_marginStart="12dp"/>
+                android:layout_centerInParent="true"/>
 
             <TextView
                 android:id="@+id/tvSave"
@@ -44,42 +42,40 @@
                 android:layout_height="wrap_content"
                 android:text="SAVE"
                 android:textColor="#4C7EFF"
-                android:textStyle="bold"/>
-        </LinearLayout>
+                android:textStyle="bold"
+                android:layout_alignParentEnd="true"/>
+        </RelativeLayout>
 
-        <!-- PROFILE PHOTO -->
+        <!-- PROFILE IMAGE -->
         <FrameLayout
-            android:layout_width="110dp"
-            android:layout_height="110dp"
+            android:layout_width="130dp"
+            android:layout_height="130dp"
             android:layout_gravity="center"
             android:layout_marginBottom="24dp">
 
             <ImageView
                 android:id="@+id/ivProfile"
-                android:layout_width="110dp"
-                android:layout_height="110dp"
+                android:layout_width="130dp"
+                android:layout_height="130dp"
                 android:scaleType="centerCrop"
                 android:src="@android:drawable/ic_menu_myplaces"
-                android:background="#1E1E1E"
-                android:padding="24dp"/>
+                android:background="@drawable/bg_circle_dark"/>
 
-            <!-- Camera icon to change photo -->
-            <TextView
+            <ImageView
                 android:id="@+id/tvChangePhoto"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:text="📷"
-                android:textSize="16sp"
-                android:gravity="center"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_gravity="bottom|end"
                 android:background="#4C7EFF"
-                android:layout_gravity="bottom|end"/>
-
+                android:padding="6dp"
+                android:src="@android:drawable/ic_menu_camera"/>
         </FrameLayout>
 
         <!-- NAME -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilName"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:hint="Full Name"
             app:boxStrokeColor="#4C7EFF">
 
@@ -93,10 +89,11 @@
         <!-- PHONE -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilPhone"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
             android:hint="Phone Number"
-            app:boxStrokeColor="#4C7EFF"
-            android:layout_marginTop="12dp">
+            app:boxStrokeColor="#4C7EFF">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etPhone"
@@ -108,11 +105,11 @@
 
         <!-- ADDRESS -->
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilAddress"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:hint="Home Address"
-            app:boxStrokeColor="#4C7EFF"
-            android:layout_marginTop="12dp">
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:hint="Address"
+            app:boxStrokeColor="#4C7EFF">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etAddress"
@@ -122,99 +119,55 @@
                 android:textColor="#FFFFFF"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- CONTACT 1 -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilContact1Name"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:hint="Contact 1 Name"
-            app:boxStrokeColor="#4C7EFF"
-            android:layout_marginTop="20dp">
+        <!-- CONTACTS -->
+        <EditText
+            android:id="@+id/etContact1Name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Contact 1 Name"/>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etContact1Name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilContact1Phone"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        <EditText
+            android:id="@+id/etContact1Phone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:hint="Contact 1 Phone"
-            app:boxStrokeColor="#4C7EFF"
-            android:layout_marginTop="12dp">
+            android:inputType="phone"/>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etContact1Phone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="phone"/>
-        </com.google.android.material.textfield.TextInputLayout>
+        <EditText
+            android:id="@+id/etContact2Name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Contact 2 Name"/>
 
-        <!-- CONTACT 2 -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilContact2Name"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:hint="Contact 2 Name"
-            app:boxStrokeColor="#4C7EFF"
-            android:layout_marginTop="20dp">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etContact2Name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilContact2Phone"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        <EditText
+            android:id="@+id/etContact2Phone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:hint="Contact 2 Phone"
-            app:boxStrokeColor="#4C7EFF"
-            android:layout_marginTop="12dp">
+            android:inputType="phone"/>
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etContact2Phone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="phone"/>
-        </com.google.android.material.textfield.TextInputLayout>
+        <EditText
+            android:id="@+id/etContact3Name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Contact 3 Name"/>
 
-        <!-- CONTACT 3 -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilContact3Name"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:hint="Contact 3 Name"
-            app:boxStrokeColor="#4C7EFF"
-            android:layout_marginTop="20dp">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etContact3Name"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"/>
-        </com.google.android.material.textfield.TextInputLayout>
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilContact3Phone"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+        <EditText
+            android:id="@+id/etContact3Phone"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:hint="Contact 3 Phone"
-            app:boxStrokeColor="#4C7EFF"
-            android:layout_marginTop="12dp">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etContact3Phone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="phone"/>
-        </com.google.android.material.textfield.TextInputLayout>
+            android:inputType="phone"/>
 
         <!-- SAVE BUTTON -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnSaveProfile"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:text="SAVE PROFILE"
+            android:layout_height="56dp"
+            android:text="Save Profile"
             android:backgroundTint="#4C7EFF"
             android:textStyle="bold"
-            android:layout_marginTop="28dp"/>
+            android:layout_marginTop="24dp"/>
 
     </LinearLayout>
 
