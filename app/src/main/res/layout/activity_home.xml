@@ -98,6 +98,19 @@
         android:gravity="center"
         android:layout_marginBottom="28dp"/>
 
+    <!-- Verification Setup -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnVerificationSetup"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="⚙️ Verification Setup"
+        android:textAllCaps="false"
+        android:textSize="14sp"
+        android:textColor="#8F9BB3"
+        android:backgroundTint="#1A2235"
+        app:cornerRadius="14dp"
+        android:layout_marginBottom="16dp"/>
+
     <!-- SPACE -->
     <View
         android:layout_width="match_parent"

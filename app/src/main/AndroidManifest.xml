@@ -54,5 +54,12 @@
             android:name=".ui.main.ProfileActivity"
             android:exported="false"/>
 
+        <!-- Pattern Verification -->
+        <activity android:name=".ui.main.PatternVerificationActivity"/>
+
+        <!--Verification Setup Page -->
+        <activity android:name=".ui.main.VerificationSetupActivity"
+            android:exported="false"/>
+
     </application>
 </manifest>
