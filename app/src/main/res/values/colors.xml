@@ -2,4 +2,18 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- WatchPoint Brand Palette -->
+    <color name="bg_primary">#0B0F1A</color>
+    <color name="bg_surface">#111827</color>
+    <color name="bg_card">#1A2236</color>
+    <color name="bg_border">#1E2A40</color>
+
+    <color name="accent_lime">#C8F24A</color>
+    <color name="accent_teal">#4AE8C8</color>
+    <color name="danger_red">#FF4B6E</color>
+
+    <color name="text_primary">#F0F4FF</color>
+    <color name="text_secondary">#8B96B0</color>
+    <color name="text_muted">#5A6480</color>
 </resources>

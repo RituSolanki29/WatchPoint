@@ -1,14 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+
     <style name="Base.Theme.WatchPoint" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">#C8F24A</item>
+        <item name="colorOnPrimary">#0B0F1A</item>
+        <item name="colorSurface">#111827</item>
+        <item name="colorOnSurface">#F0F4FF</item>
+        <item name="android:windowBackground">#0B0F1A</item>
     </style>
 
     <style name="Theme.WatchPoint" parent="Base.Theme.WatchPoint" />
-    <style name="WhiteOutlinedBox" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
+    <!-- Outlined text box styled for dark backgrounds -->
+    <style name="DarkOutlinedBox" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <item name="boxStrokeColor">@color/text_input_stroke</item>
-        <item name="hintTextColor">#FFFFFF</item>
-        <item name="android:textColorHint">#FFFFFF</item>
+        <item name="boxBackgroundColor">#111827</item>
+        <item name="hintTextColor">#8B96B0</item>
+        <item name="android:textColorHint">#5A6480</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
     </style>
+
+    <!-- Keep old style as alias for backward compat during migration -->
+    <style name="WhiteOutlinedBox" parent="DarkOutlinedBox" />
+
+    <!-- Bottom Sheet Dialog style -->
+    <style name="TimerBottomSheet" parent="Theme.Material3.Light.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/BottomSheetModalStyle</item>
+    </style>
+
+    <style name="BottomSheetModalStyle" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">#111827</item>
+        <item name="android:paddingTop">12dp</item>
+    </style>
+
 </resources>

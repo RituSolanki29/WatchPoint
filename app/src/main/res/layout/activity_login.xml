@@ -3,82 +3,121 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#101726"
+    android:background="#0B0F1A"
     android:gravity="center_horizontal"
     android:orientation="vertical"
     android:padding="28dp">
+
+    <!-- Logo Mark -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="60dp"
+        android:layout_height="60dp"
+        android:layout_marginTop="80dp"
+        app:cardBackgroundColor="#C8F24A"
+        app:cardCornerRadius="18dp"
+        app:cardElevation="0dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:text="WP"
+            android:textColor="#0B0F1A"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace" />
+    </androidx.cardview.widget.CardView>
 
     <!-- App Name -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="110dp"
-        android:letterSpacing="0.02"
+        android:layout_marginTop="18dp"
         android:text="WatchPoint"
-        android:textColor="#FFFFFF"
-        android:textSize="36sp"
-        android:textStyle="bold" />
+        android:textColor="#F0F4FF"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:letterSpacing="-0.02" />
 
     <!-- Tagline -->
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:layout_marginBottom="42dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="40dp"
         android:text="Your personal safety companion"
-        android:textColor="#A0A7B5"
-        android:textSize="14sp" />
+        android:textColor="#8B96B0"
+        android:textSize="13sp" />
+
+    <!-- Username Label -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="USERNAME"
+        android:textColor="#5A6480"
+        android:textSize="10sp"
+        android:letterSpacing="0.1"
+        android:fontFamily="monospace"
+        android:layout_marginBottom="6dp" />
 
     <!-- Username Field -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilUsername"
-        style="@style/WhiteOutlinedBox"
+        style="@style/DarkOutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="18dp"
-        android:hint="Username"
-        app:boxCornerRadiusBottomEnd="14dp"
-        app:boxCornerRadiusBottomStart="14dp"
-        app:boxCornerRadiusTopEnd="14dp"
-        app:boxCornerRadiusTopStart="14dp"
+        android:layout_marginBottom="16dp"
+        app:boxCornerRadiusTopStart="12dp"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusBottomStart="12dp"
+        app:boxCornerRadiusBottomEnd="12dp"
         app:boxStrokeColor="@color/text_input_stroke"
-        app:hintTextColor="#FFFFFF">
+        app:boxBackgroundColor="#1A2236">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etUsername"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autofillHints="username"
             android:inputType="text"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#FFFFFF" />
-
+            android:textColor="#F0F4FF"
+            android:textColorHint="#5A6480"
+            android:autofillHints="username" />
     </com.google.android.material.textfield.TextInputLayout>
+
+    <!-- Password Label -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="PASSWORD"
+        android:textColor="#5A6480"
+        android:textSize="10sp"
+        android:letterSpacing="0.1"
+        android:fontFamily="monospace"
+        android:layout_marginBottom="6dp" />
 
     <!-- Password Field -->
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/tilPassword"
-        style="@style/WhiteOutlinedBox"
+        style="@style/DarkOutlinedBox"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Password"
-        app:boxCornerRadiusBottomEnd="14dp"
-        app:boxCornerRadiusBottomStart="14dp"
-        app:boxCornerRadiusTopEnd="14dp"
-        app:boxCornerRadiusTopStart="14dp"
-        app:boxStrokeColor="@color/text_input_stroke"
         app:endIconMode="password_toggle"
-        app:hintTextColor="#FFFFFF">
+        app:endIconTint="#C8F24A"
+        app:boxCornerRadiusTopStart="12dp"
+        app:boxCornerRadiusTopEnd="12dp"
+        app:boxCornerRadiusBottomStart="12dp"
+        app:boxCornerRadiusBottomEnd="12dp"
+        app:boxStrokeColor="@color/text_input_stroke"
+        app:boxBackgroundColor="#1A2236">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/etPassword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:autofillHints="password"
             android:inputType="textPassword"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#FFFFFF" />
-
+            android:textColor="#F0F4FF"
+            android:textColorHint="#5A6480"
+            android:autofillHints="password" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <!-- Forgot Password -->
@@ -87,25 +126,26 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="end"
-        android:layout_marginTop="6dp"
-        android:layout_marginBottom="26dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="28dp"
         android:padding="4dp"
         android:text="Forgot Password?"
-        android:textColor="#4C7EFF"
-        android:textSize="13sp" />
+        android:textColor="#4AE8C8"
+        android:textSize="12sp" />
 
     <!-- Sign In Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSignIn"
         android:layout_width="match_parent"
         android:layout_height="54dp"
-        android:backgroundTint="#4C7EFF"
-        android:elevation="6dp"
-        android:text="SIGN IN"
+        android:backgroundTint="#C8F24A"
+        android:text="Sign In"
         android:textAllCaps="false"
-        android:textSize="16sp"
+        android:textSize="15sp"
         android:textStyle="bold"
-        app:cornerRadius="18dp" />
+        android:textColor="#0B0F1A"
+        app:cornerRadius="14dp"
+        android:elevation="0dp" />
 
     <!-- Progress Bar -->
     <ProgressBar
@@ -113,6 +153,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
+        android:indeterminateTint="#C8F24A"
         android:visibility="gone" />
 
     <!-- Spacer -->
@@ -131,19 +172,18 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Don't have an account? "
-            android:textColor="#A0A7B5"
-            android:textSize="14sp" />
+            android:text="New here? "
+            android:textColor="#8B96B0"
+            android:textSize="13sp" />
 
         <TextView
             android:id="@+id/tvSignUp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sign Up"
-            android:textColor="#4C7EFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-
+            android:text="Create account"
+            android:textColor="#C8F24A"
+            android:textStyle="bold"
+            android:textSize="13sp" />
     </LinearLayout>
 
 </LinearLayout>
