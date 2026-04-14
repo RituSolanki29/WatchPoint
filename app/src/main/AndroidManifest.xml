@@ -54,5 +54,9 @@
             android:name=".ui.main.ProfileActivity"
             android:exported="false"/>
 
+        <activity android:name=".ui.main.PatternSetupActivity"/>
+        <activity android:name=".ui.main.CheckinActivity"
+            android:showOnLockScreen="true"/>
+
     </application>
 </manifest>

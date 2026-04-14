@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:gravity="center"
+    android:background="#0B0F1A"
+    android:padding="20dp">
+
+    <!-- Title -->
+    <TextView
+        android:id="@+id/tvPatternTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Set check-in pattern"
+        android:textColor="#F0F4FF"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <!-- Subtitle -->
+    <TextView
+        android:id="@+id/tvPatternSubtitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Draw a pattern (connect 4+ dots)"
+        android:textColor="#8B96B0"
+        android:textSize="13sp"
+        android:layout_marginTop="6dp" />
+
+    <!-- Hint / Error -->
+    <TextView
+        android:id="@+id/tvPatternHint"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text=""
+        android:textColor="#FF4B6E"
+        android:layout_marginTop="6dp" />
+
+    <!-- Pattern Lock -->
+    <com.watchpoint.app.ui.main.PatternLockView
+        android:id="@+id/patternLockView"
+        android:layout_width="280dp"
+        android:layout_height="280dp"
+        android:layout_marginTop="20dp" />
+
+    <!-- Clear Button -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnPatternClear"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:text="Clear"
+        android:layout_marginTop="16dp" />
+
+</LinearLayout>

@@ -59,8 +59,17 @@
                     android:layout_height="44dp"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:background="@drawable/bg_avatar_ring">
+                    android:background="@drawable/bg_circle_profile">
 
+                    <!-- Profile Image -->
+                    <ImageView
+                        android:id="@+id/ivProfilePhoto"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:scaleType="centerCrop"
+                        android:visibility="gone" />
+
+                    <!-- Initials (fallback) -->
                     <TextView
                         android:id="@+id/tvAvatarInitials"
                         android:layout_width="match_parent"
@@ -71,6 +80,7 @@
                         android:textSize="15sp"
                         android:textStyle="bold"
                         android:fontFamily="monospace" />
+
                 </FrameLayout>
             </RelativeLayout>
 
@@ -97,11 +107,12 @@
                         android:layout_height="160dp"
                         android:layout_gravity="center">
 
-                        <!-- Outer ring -->
-                        <View
+                        <!-- Circular Timer Ring -->
+                        <com.watchpoint.app.ui.main.CountdownRingView
+                            android:id="@+id/countdownRing"
                             android:layout_width="160dp"
                             android:layout_height="160dp"
-                            android:background="@drawable/bg_safety_ring_off" />
+                            android:layout_gravity="center"/>
 
                         <!-- Inner card -->
                         <LinearLayout

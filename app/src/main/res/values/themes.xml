@@ -2,38 +2,39 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 
     <style name="Base.Theme.WatchPoint" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">#C8F24A</item>
-        <item name="colorOnPrimary">#0B0F1A</item>
-        <item name="colorSurface">#111827</item>
-        <item name="colorOnSurface">#F0F4FF</item>
-        <item name="android:windowBackground">#0B0F1A</item>
+        <item name="colorPrimary">@color/accent_lime</item>
+        <item name="colorOnPrimary">@color/bg_primary</item>
+        <item name="colorSurface">@color/bg_surface</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:windowBackground">@color/bg_primary</item>
     </style>
 
     <style name="Theme.WatchPoint" parent="Base.Theme.WatchPoint" />
 
-    <!-- Outlined text box styled for dark backgrounds -->
-    <style name="DarkOutlinedBox" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+    <!-- Input Fields -->
+    <style name="WPOutlinedBox" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
         <item name="boxStrokeColor">@color/text_input_stroke</item>
-        <item name="boxBackgroundColor">#111827</item>
-        <item name="hintTextColor">#8B96B0</item>
-        <item name="android:textColorHint">#5A6480</item>
+        <item name="boxBackgroundColor">@color/bg_surface</item>
+        <item name="hintTextColor">@color/text_muted</item>
+        <item name="android:textColorHint">@color/text_muted</item>
+
         <item name="boxCornerRadiusTopStart">12dp</item>
         <item name="boxCornerRadiusTopEnd">12dp</item>
         <item name="boxCornerRadiusBottomStart">12dp</item>
         <item name="boxCornerRadiusBottomEnd">12dp</item>
     </style>
 
-    <!-- Keep old style as alias for backward compat during migration -->
-    <style name="WhiteOutlinedBox" parent="DarkOutlinedBox" />
+    <!-- Aliases -->
+    <style name="WhiteOutlinedBox" parent="WPOutlinedBox" />
+    <style name="DarkOutlinedBox" parent="WPOutlinedBox" />
 
-    <!-- Bottom Sheet Dialog style -->
+    <!-- Bottom Sheet -->
     <style name="TimerBottomSheet" parent="Theme.Material3.Light.BottomSheetDialog">
-        <item name="bottomSheetStyle">@style/BottomSheetModalStyle</item>
+        <item name="bottomSheetStyle">@style/WPBottomSheetStyle</item>
     </style>
 
-    <style name="BottomSheetModalStyle" parent="Widget.Material3.BottomSheet.Modal">
-        <item name="backgroundTint">#111827</item>
-        <item name="android:paddingTop">12dp</item>
+    <style name="WPBottomSheetStyle" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/bg_surface</item>
     </style>
 
 </resources>

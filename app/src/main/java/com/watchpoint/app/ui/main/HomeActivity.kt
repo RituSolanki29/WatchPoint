@@ -2,8 +2,11 @@ package com.watchpoint.app.ui.main
 
 import android.content.Intent
 import android.content.SharedPreferences
+import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.util.Base64
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.watchpoint.app.R
@@ -15,8 +18,10 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var binding: ActivityHomeBinding
     private lateinit var prefs: SharedPreferences
     private var countDownTimer: CountDownTimer? = null
+
     private var isSafetyModeActive = false
-    private var intervalMinutes = 15  // default interval
+    private var intervalMinutes = 15
+    private var totalMs = 0L
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -26,78 +31,131 @@ class HomeActivity : AppCompatActivity() {
 
         prefs = getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
 
-        // ── 1. Show "Hello, <Name>" ─────────────────────────────────────────
-        val name = prefs.getString("name", null)
-        val displayName = if (!name.isNullOrBlank()) name else "there"
-        binding.tvWelcome.text = "Hello, $displayName 👋"
+        setupUI()
+        handleIncomingIntents()
+    }
 
-        // ── 2. Avatar initials ───────────────────────────────────────────────
-        val initials = displayName.take(2).uppercase()
-        binding.tvAvatarInitials.text = initials
+    override fun onResume() {
+        super.onResume()
+        refreshUI()
+    }
 
-        // Update contact count stat
-        val contactCount = listOf(
-            prefs.getString("contact1_name", ""),
-            prefs.getString("contact2_name", ""),
-            prefs.getString("contact3_name", "")
-        ).count { !it.isNullOrBlank() }
-        binding.tvContactCount.text = contactCount.toString()
+    // ───────────────── UI SETUP ─────────────────
 
-        // ── 3. Profile icon → ProfileActivity ───────────────────────────────
-        binding.ivProfileIcon.setOnClickListener {
-            startActivity(Intent(this, ProfileActivity::class.java))
-        }
+    private fun setupUI() {
 
-        // ── 4. Safety Mode → show timer setup bottom sheet ──────────────────
-        binding.btnSafetyMode.setOnClickListener {
-            if (isSafetyModeActive) {
-                deactivateSafetyMode()
-            } else {
-                showTimerSetupSheet()
-            }
-        }
-
-        // ── 5. Emergency Button ──────────────────────────────────────────────
-        binding.btnEmergency.setOnClickListener {
-            triggerEmergencyAlert()
-        }
-
-        // ── 6. Logout ────────────────────────────────────────────────────────
+        // Logout
         binding.tvLogout.setOnClickListener {
+            countDownTimer?.cancel()
             prefs.edit().putBoolean("is_logged_in", false).apply()
+
             startActivity(Intent(this, LoginActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
             })
             finish()
         }
-    }
 
-    // ── Timer Setup Bottom Sheet ────────────────────────────────────────────
-
-    private fun showTimerSetupSheet() {
-        val sheet = TimerSetupBottomSheet { selectedMinutes ->
-            intervalMinutes = selectedMinutes
-            activateSafetyMode(selectedMinutes)
+        // Profile
+        binding.ivProfileIcon.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
         }
-        sheet.show(supportFragmentManager, "TimerSetup")
+
+        // Safety button
+        binding.btnSafetyMode.setOnClickListener {
+            if (isSafetyModeActive) deactivateSafetyMode()
+            else showTimerSetup()
+        }
+
+        // Emergency
+        binding.btnEmergency.setOnClickListener {
+            triggerEmergency()
+        }
     }
 
-    // ── Activate / Deactivate Safety Mode ──────────────────────────────────
+    private fun refreshUI() {
+
+        val name = prefs.getString("name", null)
+        val displayName = if (!name.isNullOrBlank()) name else "there"
+
+        binding.tvWelcome.text = "Hello, $displayName 👋"
+        binding.tvAvatarInitials.text = displayName.take(2).uppercase()
+
+        loadProfilePhoto()
+
+        val contactCount = (0..9).count {
+            !prefs.getString("contact${it}_name", "").isNullOrBlank()
+        }
+        binding.tvContactCount.text = contactCount.toString()
+    }
+
+    private fun loadProfilePhoto() {
+        val b64 = prefs.getString("profile_photo", null)
+
+        if (b64 != null) {
+            try {
+                val bytes = Base64.decode(b64, Base64.DEFAULT)
+                val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+
+                binding.ivProfilePhoto.setImageBitmap(bmp)
+                binding.ivProfilePhoto.visibility = View.VISIBLE
+                binding.tvAvatarInitials.visibility = View.GONE
+
+            } catch (e: Exception) {
+                binding.ivProfilePhoto.visibility = View.GONE
+                binding.tvAvatarInitials.visibility = View.VISIBLE
+            }
+        } else {
+            binding.ivProfilePhoto.visibility = View.GONE
+            binding.tvAvatarInitials.visibility = View.VISIBLE
+        }
+    }
+
+    // ───────────────── TIMER SETUP ─────────────────
+
+    private fun showTimerSetup() {
+        TimerSetupBottomSheet { minutes ->
+            intervalMinutes = minutes
+
+            val hasPattern = !prefs.getString("pattern_lock", "").isNullOrBlank()
+
+            if (hasPattern) {
+                activateSafetyMode(minutes)
+            } else {
+                startActivity(Intent(this, PatternSetupActivity::class.java).apply {
+                    putExtra("interval_minutes", minutes)
+                })
+            }
+        }.show(supportFragmentManager, "TimerSetup")
+    }
+
+    private fun handleIncomingIntents() {
+        if (intent.getBooleanExtra("activate_timer", false)) {
+            intervalMinutes = intent.getIntExtra("interval_minutes", 15)
+            activateSafetyMode(intervalMinutes)
+        }
+
+        if (intent.getBooleanExtra("stop_safety", false)) {
+            deactivateSafetyMode()
+        }
+    }
+
+    // ───────────────── ACTIVATE / DEACTIVATE ─────────────────
 
     private fun activateSafetyMode(minutes: Int) {
         isSafetyModeActive = true
+        totalMs = minutes * 60 * 1000L
+
         binding.btnSafetyMode.text = "Deactivate Safety Mode"
         binding.btnSafetyMode.setBackgroundColor(getColor(R.color.danger_red))
         binding.tvStatus.text = "Safety monitoring active"
         binding.tvRingStatus.text = "ACTIVE"
-        binding.tvRingStatus.setTextColor(getColor(R.color.accent_lime))
         binding.tvSafetyLabel.text = "Safety ON"
-        binding.tvSafetyLabel.setTextColor(getColor(R.color.accent_lime))
         binding.tvIntervalStat.text = "${minutes}m"
-        binding.tvCheckinInfo.text = "Check-in every $minutes minutes"
+        binding.countdownRing.isActive = true
 
-        startCountdown(minutes)
-        Toast.makeText(this, "Safety Mode activated — check-in every ${minutes}m", Toast.LENGTH_SHORT).show()
+        startCountdown(totalMs)
+
+        Toast.makeText(this, "Safety Mode ON (${minutes}m)", Toast.LENGTH_SHORT).show()
     }
 
     private fun deactivateSafetyMode() {
@@ -108,60 +166,57 @@ class HomeActivity : AppCompatActivity() {
         binding.btnSafetyMode.setBackgroundColor(getColor(R.color.accent_lime))
         binding.tvStatus.text = "Safety monitoring inactive"
         binding.tvRingStatus.text = "INACTIVE"
-        binding.tvRingStatus.setTextColor(getColor(R.color.text_muted))
         binding.tvSafetyLabel.text = "Safety OFF"
-        binding.tvSafetyLabel.setTextColor(getColor(R.color.text_primary))
         binding.tvTimer.text = "--:--"
         binding.tvIntervalStat.text = "--m"
         binding.tvCheckinInfo.text = "Tap to activate safety mode"
 
-        Toast.makeText(this, "Safety Mode deactivated", Toast.LENGTH_SHORT).show()
+        binding.countdownRing.setProgress(1f)
+        binding.countdownRing.isActive = false
+
+        Toast.makeText(this, "Safety Mode OFF", Toast.LENGTH_SHORT).show()
     }
 
-    // ── Countdown Timer ─────────────────────────────────────────────────────
+    // ───────────────── COUNTDOWN ─────────────────
 
-    private fun startCountdown(minutes: Int) {
+    private fun startCountdown(durationMs: Long) {
         countDownTimer?.cancel()
-        val totalMs = minutes * 60 * 1000L
 
-        countDownTimer = object : CountDownTimer(totalMs, 1000L) {
-            override fun onTick(millisUntilFinished: Long) {
-                val m = (millisUntilFinished / 60000).toInt()
-                val s = ((millisUntilFinished % 60000) / 1000).toInt()
+        countDownTimer = object : CountDownTimer(durationMs, 1000L) {
+
+            override fun onTick(ms: Long) {
+
+                val m = (ms / 60000).toInt()
+                val s = ((ms % 60000) / 1000).toInt()
+
                 binding.tvTimer.text = "%02d:%02d".format(m, s)
-                binding.tvCheckinInfo.text = "Check-in in %02d:%02d".format(m, s)
+                binding.tvCheckinInfo.text = "Next check-in in %02d:%02d".format(m, s)
+
+                val progress = ms.toFloat() / totalMs
+                binding.countdownRing.setProgress(progress)
+                binding.countdownRing.isActive = true
             }
 
             override fun onFinish() {
-                // Timer fired → prompt user to confirm safety
-                showCheckInPrompt()
-                // Restart for next interval
-                if (isSafetyModeActive) startCountdown(intervalMinutes)
+                binding.countdownRing.setProgress(0f)
+                binding.countdownRing.isActive = false
+
+                if (isSafetyModeActive) launchCheckin()
             }
         }.start()
     }
 
-    // ── Check-in Prompt ─────────────────────────────────────────────────────
-
-    private fun showCheckInPrompt() {
-        androidx.appcompat.app.AlertDialog.Builder(this)
-            .setTitle("Are you safe?")
-            .setMessage("Tap 'I'm Safe' within 60 seconds or an emergency alert will be sent.")
-            .setPositiveButton("I'm Safe") { _, _ ->
-                Toast.makeText(this, "Great! Monitoring continues.", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Send Alert") { _, _ ->
-                triggerEmergencyAlert()
-            }
-            .setCancelable(false)
-            .show()
+    private fun launchCheckin() {
+        startActivity(Intent(this, CheckinActivity::class.java).apply {
+            putExtra("interval_minutes", intervalMinutes)
+        })
     }
 
-    // ── Emergency Alert ─────────────────────────────────────────────────────
+    // ───────────────── EMERGENCY ─────────────────
 
-    private fun triggerEmergencyAlert() {
-        Toast.makeText(this, "🚨 Emergency alert sent to your contacts!", Toast.LENGTH_LONG).show()
-        // TODO: Implement actual SMS / WhatsApp sending with location
+    private fun triggerEmergency() {
+        Toast.makeText(this, "🚨 Emergency alert sent!", Toast.LENGTH_LONG).show()
+        // TODO: SMS + Location
     }
 
     override fun onDestroy() {
