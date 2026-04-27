@@ -5,49 +5,208 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
+/**
+ * SQLite database helper.
+ * Stores per-user profile data (name, phone, address, photo, contacts, pattern)
+ * keyed by username so multiple users have isolated data.
+ */
 class DatabaseHelper(context: Context) :
-    SQLiteOpenHelper(context, "UserDB", null, 1) {
+    SQLiteOpenHelper(context, "UserDB", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
-
-        val createTable = "CREATE TABLE users (" +
-                "id INTEGER PRIMARY KEY AUTOINCREMENT," +
-                "username TEXT," +
-                "password TEXT)"
-
-        db.execSQL(createTable)
+        // Users table (auth)
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT UNIQUE,
+                password TEXT
+            )"""
+        )
+        // Per-user profile table
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS profiles (
+                username TEXT PRIMARY KEY,
+                name TEXT,
+                phone TEXT,
+                address TEXT,
+                photo TEXT,
+                pattern TEXT,
+                contact_count INTEGER DEFAULT 0
+            )"""
+        )
+        // Per-user contacts table
+        db.execSQL(
+            """CREATE TABLE IF NOT EXISTS contacts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                username TEXT,
+                position INTEGER,
+                contact_name TEXT,
+                contact_phone TEXT
+            )"""
+        )
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         db.execSQL("DROP TABLE IF EXISTS users")
+        db.execSQL("DROP TABLE IF EXISTS profiles")
+        db.execSQL("DROP TABLE IF EXISTS contacts")
         onCreate(db)
     }
 
+    // ─── AUTH ─────────────────────────────────────────────────────────────────
+
     fun registerUser(username: String, password: String): Boolean {
-
-        val db = this.writableDatabase
-        val values = ContentValues()
-
-        values.put("username", username)
-        values.put("password", password)
-
-        val result = db.insert("users", null, values)
-
-        return result != -1L
+        return try {
+            val db = writableDatabase
+            val cv = ContentValues().apply {
+                put("username", username)
+                put("password", password)
+            }
+            db.insertOrThrow("users", null, cv)
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     fun loginUser(username: String, password: String): Boolean {
-
-        val db = this.readableDatabase
-
-        val query = "SELECT * FROM users WHERE username=? AND password=?"
-
-        val cursor = db.rawQuery(query, arrayOf(username, password))
-
-        val exists = cursor.count > 0
-        cursor.close()
-
-        return exists
+        val db = readableDatabase
+        val c = db.rawQuery(
+            "SELECT 1 FROM users WHERE username=? AND password=?",
+            arrayOf(username, password)
+        )
+        val ok = c.count > 0
+        c.close()
+        return ok
     }
 
+    fun userExists(username: String): Boolean {
+        val db = readableDatabase
+        val c = db.rawQuery("SELECT 1 FROM users WHERE username=?", arrayOf(username))
+        val ok = c.count > 0
+        c.close()
+        return ok
+    }
+
+    // ─── PROFILE ──────────────────────────────────────────────────────────────
+
+    data class Profile(
+        val name: String,
+        val phone: String,
+        val address: String,
+        val photo: String?,   // base64 or null
+        val pattern: String?  // comma-separated dot indices or null
+    )
+
+    fun saveProfile(username: String, name: String, phone: String, address: String) {
+        val db = writableDatabase
+        val cv = ContentValues().apply {
+            put("username", username)
+            put("name", name)
+            put("phone", phone)
+            put("address", address)
+        }
+        db.insertWithOnConflict("profiles", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+    }
+
+    fun savePhoto(username: String, base64: String) {
+        val db = writableDatabase
+        // Ensure row exists first
+        db.execSQL(
+            "INSERT OR IGNORE INTO profiles (username) VALUES (?)", arrayOf(username)
+        )
+        db.execSQL(
+            "UPDATE profiles SET photo=? WHERE username=?", arrayOf(base64, username)
+        )
+    }
+
+    fun savePattern(username: String, pattern: String) {
+        val db = writableDatabase
+        db.execSQL(
+            "INSERT OR IGNORE INTO profiles (username) VALUES (?)", arrayOf(username)
+        )
+        db.execSQL(
+            "UPDATE profiles SET pattern=? WHERE username=?", arrayOf(pattern, username)
+        )
+    }
+
+    fun getPattern(username: String): String? {
+        val db = readableDatabase
+        val c = db.rawQuery("SELECT pattern FROM profiles WHERE username=?", arrayOf(username))
+        var result: String? = null
+        if (c.moveToFirst()) result = c.getString(0)
+        c.close()
+        return result?.takeIf { it.isNotBlank() }
+    }
+
+    fun getProfile(username: String): Profile {
+        val db = readableDatabase
+        val c = db.rawQuery(
+            "SELECT name, phone, address, photo, pattern FROM profiles WHERE username=?",
+            arrayOf(username)
+        )
+        return if (c.moveToFirst()) {
+            Profile(
+                name    = c.getString(0) ?: "",
+                phone   = c.getString(1) ?: "",
+                address = c.getString(2) ?: "",
+                photo   = c.getString(3),
+                pattern = c.getString(4)
+            ).also { c.close() }
+        } else {
+            c.close()
+            Profile("", "", "", null, null)
+        }
+    }
+
+    // ─── CONTACTS ─────────────────────────────────────────────────────────────
+
+    data class Contact(val name: String, val phone: String)
+
+    fun saveContacts(username: String, contacts: List<Contact>) {
+        val db = writableDatabase
+        db.execSQL("DELETE FROM contacts WHERE username=?", arrayOf(username))
+        contacts.forEachIndexed { i, c ->
+            val cv = ContentValues().apply {
+                put("username", username)
+                put("position", i)
+                put("contact_name", c.name)
+                put("contact_phone", c.phone)
+            }
+            db.insert("contacts", null, cv)
+        }
+        // update count in profiles
+        db.execSQL(
+            "INSERT OR IGNORE INTO profiles (username) VALUES (?)", arrayOf(username)
+        )
+        db.execSQL(
+            "UPDATE profiles SET contact_count=? WHERE username=?",
+            arrayOf(contacts.size, username)
+        )
+    }
+
+    fun getContacts(username: String): List<Contact> {
+        val db = readableDatabase
+        val c = db.rawQuery(
+            "SELECT contact_name, contact_phone FROM contacts WHERE username=? ORDER BY position",
+            arrayOf(username)
+        )
+        val list = mutableListOf<Contact>()
+        while (c.moveToNext()) {
+            list.add(Contact(c.getString(0) ?: "", c.getString(1) ?: ""))
+        }
+        c.close()
+        return list
+    }
+
+    fun getContactCount(username: String): Int {
+        val db = readableDatabase
+        val c = db.rawQuery(
+            "SELECT COUNT(*) FROM contacts WHERE username=? AND contact_name != ''",
+            arrayOf(username)
+        )
+        val count = if (c.moveToFirst()) c.getInt(0) else 0
+        c.close()
+        return count
+    }
 }

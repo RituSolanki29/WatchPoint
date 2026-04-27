@@ -6,7 +6,67 @@
     android:background="#0B0F1A"
     android:orientation="vertical">
 
-    <!-- SCROLLABLE CONTENT -->
+    <!-- ═══════════════════════════════════════════
+         TOP BAR
+         ═══════════════════════════════════════════ -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="22dp"
+        android:paddingRight="22dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp">
+
+        <!-- Greeting + Status -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerVertical="true"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvWelcome"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hello, User 👋"
+                android:textColor="#F0F4FF"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Safety monitoring inactive"
+                android:textColor="#5A6480"
+                android:textSize="12sp"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <!-- Sign Out — top right -->
+        <TextView
+            android:id="@+id/tvLogout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:background="@drawable/bg_danger_chip"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:text="Sign out"
+            android:textColor="#FF4B6E"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"
+            android:clickable="true"
+            android:focusable="true" />
+    </RelativeLayout>
+
+    <!-- ═══════════════════════════════════════════
+         SCROLLABLE MAIN CONTENT
+         ═══════════════════════════════════════════ -->
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -17,74 +77,12 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="22dp">
+            android:paddingLeft="22dp"
+            android:paddingRight="22dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="16dp">
 
-            <!-- TOP BAR: Greeting + Avatar -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="28dp">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:layout_centerVertical="true">
-
-                    <!-- Hello + Username -->
-                    <TextView
-                        android:id="@+id/tvWelcome"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Hello, User 👋"
-                        android:textColor="#F0F4FF"
-                        android:textSize="22sp"
-                        android:textStyle="bold"
-                        android:letterSpacing="-0.02" />
-
-                    <TextView
-                        android:id="@+id/tvStatus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="You're safe · Monitoring inactive"
-                        android:textColor="#8B96B0"
-                        android:textSize="12sp"
-                        android:layout_marginTop="2dp" />
-                </LinearLayout>
-
-                <!-- Avatar / Profile icon -->
-                <FrameLayout
-                    android:id="@+id/ivProfileIcon"
-                    android:layout_width="44dp"
-                    android:layout_height="44dp"
-                    android:layout_alignParentEnd="true"
-                    android:layout_centerVertical="true"
-                    android:background="@drawable/bg_circle_profile">
-
-                    <!-- Profile Image -->
-                    <ImageView
-                        android:id="@+id/ivProfilePhoto"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:scaleType="centerCrop"
-                        android:visibility="gone" />
-
-                    <!-- Initials (fallback) -->
-                    <TextView
-                        android:id="@+id/tvAvatarInitials"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        android:gravity="center"
-                        android:text="U"
-                        android:textColor="#C8F24A"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        android:fontFamily="monospace" />
-
-                </FrameLayout>
-            </RelativeLayout>
-
-            <!-- SAFETY RING / STATUS CARD -->
+            <!-- SAFETY RING CARD -->
             <androidx.cardview.widget.CardView
                 android:id="@+id/cvSafetyRing"
                 android:layout_width="match_parent"
@@ -101,23 +99,22 @@
                     android:padding="22dp"
                     android:gravity="center">
 
-                    <!-- Ring outer circle (simulated via border view) -->
                     <FrameLayout
-                        android:layout_width="160dp"
-                        android:layout_height="160dp"
+                        android:layout_width="180dp"
+                        android:layout_height="180dp"
                         android:layout_gravity="center">
 
-                        <!-- Circular Timer Ring -->
+                        <!-- Countdown ring arc -->
                         <com.watchpoint.app.ui.main.CountdownRingView
                             android:id="@+id/countdownRing"
-                            android:layout_width="160dp"
-                            android:layout_height="160dp"
-                            android:layout_gravity="center"/>
+                            android:layout_width="180dp"
+                            android:layout_height="180dp"
+                            android:layout_gravity="center" />
 
-                        <!-- Inner card -->
+                        <!-- Centre circle with status text -->
                         <LinearLayout
-                            android:layout_width="110dp"
-                            android:layout_height="110dp"
+                            android:layout_width="120dp"
+                            android:layout_height="120dp"
                             android:layout_gravity="center"
                             android:background="@drawable/bg_circle_dark"
                             android:gravity="center"
@@ -139,7 +136,7 @@
                                 android:layout_height="wrap_content"
                                 android:text="Safety OFF"
                                 android:textColor="#F0F4FF"
-                                android:textSize="14sp"
+                                android:textSize="13sp"
                                 android:textStyle="bold"
                                 android:layout_marginTop="4dp" />
 
@@ -155,12 +152,11 @@
                         </LinearLayout>
                     </FrameLayout>
 
-                    <!-- Check-in info -->
                     <TextView
                         android:id="@+id/tvCheckinInfo"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Tap ring to activate safety mode"
+                        android:text="Tap button below to activate"
                         android:textColor="#5A6480"
                         android:textSize="12sp"
                         android:layout_marginTop="14dp" />
@@ -177,17 +173,17 @@
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:textColor="#0B0F1A"
-                android:backgroundTint="#C8F24A"
+                android:backgroundTint="#4A9EF2"
                 app:cornerRadius="16dp"
                 android:elevation="0dp"
-                android:layout_marginBottom="12dp" />
+                android:layout_marginBottom="14dp" />
 
             <!-- QUICK STATS ROW -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginBottom="24dp">
+                android:layout_marginBottom="8dp">
 
                 <androidx.cardview.widget.CardView
                     android:layout_width="0dp"
@@ -207,7 +203,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:text="0"
-                            android:textColor="#C8F24A"
+                            android:textColor="#4A9EF2"
                             android:textSize="22sp"
                             android:textStyle="bold"
                             android:fontFamily="monospace" />
@@ -257,47 +253,129 @@
                 </androidx.cardview.widget.CardView>
             </LinearLayout>
 
-            <!-- Spacer -->
-            <View
-                android:layout_width="match_parent"
-                android:layout_height="20dp" />
-
         </LinearLayout>
     </ScrollView>
 
-    <!-- EMERGENCY BUTTON (pinned bottom) -->
-    <LinearLayout
+    <!-- ═══════════════════════════════════════════
+         BOTTOM NAVIGATION BAR
+         (Home | Profile | [EMERGENCY FAB] | Edit Password | [spacer])
+         ═══════════════════════════════════════════ -->
+    <RelativeLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="#0B0F1A"
-        android:padding="16dp"
-        android:paddingBottom="24dp">
+        android:layout_height="80dp"
+        android:background="#111827"
+        android:elevation="8dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnEmergency"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:text="⬤  EMERGENCY ALERT"
-            android:textAllCaps="false"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#FF4B6E"
-            app:cornerRadius="20dp"
-            android:elevation="0dp" />
-
-        <!-- Logout link -->
-        <TextView
-            android:id="@+id/tvLogout"
+        <!-- Left: Home nav item (active) -->
+        <LinearLayout
+            android:id="@+id/navHome"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Sign out"
-            android:textColor="#5A6480"
-            android:textSize="12sp"
-            android:layout_gravity="center"
-            android:layout_marginTop="10dp"
-            android:padding="4dp" />
-    </LinearLayout>
+            android:layout_height="match_parent"
+            android:layout_alignParentStart="true"
+            android:layout_marginStart="16dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="8dp"
+            android:clickable="true"
+            android:focusable="true">
+            <TextView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:gravity="center"
+                android:text="⌂"
+                android:textColor="#4A9EF2"
+                android:textSize="18sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Home"
+                android:textColor="#4A9EF2"
+                android:textSize="10sp"
+                android:fontFamily="monospace"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <!-- Second: Profile nav item -->
+        <LinearLayout
+            android:id="@+id/navProfile"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_toEndOf="@id/navHome"
+            android:layout_marginStart="8dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="8dp"
+            android:clickable="true"
+            android:focusable="true">
+            <TextView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:gravity="center"
+                android:text="◯"
+                android:textColor="#5A6480"
+                android:textSize="18sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Profile"
+                android:textColor="#5A6480"
+                android:textSize="10sp"
+                android:fontFamily="monospace"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <!-- Right side: Edit Password -->
+        <LinearLayout
+            android:id="@+id/navEditPassword"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_alignParentEnd="true"
+            android:layout_marginEnd="16dp"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:padding="8dp"
+            android:clickable="true"
+            android:focusable="true">
+            <TextView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:gravity="center"
+                android:text="✎"
+                android:textColor="#5A6480"
+                android:textSize="16sp" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Password"
+                android:textColor="#5A6480"
+                android:textSize="10sp"
+                android:fontFamily="monospace"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
+
+        <!-- CENTRE: Emergency round FAB -->
+        <FrameLayout
+            android:id="@+id/btnEmergency"
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_centerInParent="true"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_emergency_fab"
+            android:clickable="true"
+            android:focusable="true"
+            android:elevation="10dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="SOS"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:fontFamily="monospace" />
+        </FrameLayout>
+
+    </RelativeLayout>
 
 </LinearLayout>
