@@ -2,12 +2,10 @@ package com.watchpoint.app.ui.main
 
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.BitmapFactory
 import android.os.Bundle
 import android.os.CountDownTimer
-import android.util.Base64
-import android.view.View
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import com.watchpoint.app.R
 import com.watchpoint.app.data.DatabaseHelper
@@ -25,7 +23,6 @@ class HomeActivity : AppCompatActivity() {
     private var intervalMinutes = 15
     private var totalMs = 0L
 
-    /** The currently-logged-in username — all DB queries use this key. */
     private lateinit var currentUsername: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -36,10 +33,8 @@ class HomeActivity : AppCompatActivity() {
         prefs = getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
         db = DatabaseHelper(this)
 
-        //  Resolve current user — never fall back to shared/global data
         currentUsername = prefs.getString("logged_in_username", "") ?: ""
         if (currentUsername.isEmpty()) {
-            // Safety: no user logged in → go to login
             logout()
             return
         }
@@ -56,42 +51,31 @@ class HomeActivity : AppCompatActivity() {
     // ─── UI SETUP ─────────────────────────────────────────────────────────────
 
     private fun setupUI() {
-        // Sign Out (top-right)
         binding.tvLogout.setOnClickListener { logout() }
-
-        // Bottom nav — Home (already here, no-op)
         binding.navHome.setOnClickListener { /* already on home */ }
-
-        // Bottom nav — Profile
         binding.navProfile.setOnClickListener {
             startActivity(Intent(this, ProfileActivity::class.java))
         }
-
-        // Bottom nav — Edit Password
-        binding.navEditPassword.setOnClickListener {
-            startActivity(Intent(this, EditPasswordActivity::class.java))
+        // Timer nav taps the safety mode button
+        binding.navTimer.setOnClickListener {
+            if (isSafetyModeActive) promptDeactivate()
+            else showTimerSetup()
         }
 
         // Centre FAB — Emergency
         binding.btnEmergency.setOnClickListener { triggerEmergency() }
 
-        // Profile avatar (tapping avatar also goes to profile)
-        // Note: ivProfileIcon is now the avatar in the top bar (removed in new layout)
-        // Safety mode toggle
+        // Safety mode toggle button
         binding.btnSafetyMode.setOnClickListener {
-            if (isSafetyModeActive) deactivateSafetyMode()
+            if (isSafetyModeActive) promptDeactivate()
             else showTimerSetup()
         }
     }
 
     private fun refreshUI() {
-        // Load name from DB for this specific user
         val profile = db.getProfile(currentUsername)
         val displayName = if (profile.name.isNotBlank()) profile.name else currentUsername
-
         binding.tvWelcome.text = "Hello, $displayName 👋"
-
-        // Contact count from DB
         val contactCount = db.getContactCount(currentUsername)
         binding.tvContactCount.text = contactCount.toString()
     }
@@ -123,6 +107,17 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
+    // ─── DEACTIVATION CONFIRMATION ────────────────────────────────────────────
+
+    private fun promptDeactivate() {
+        AlertDialog.Builder(this)
+            .setTitle("Deactivate Safety Mode?")
+            .setMessage("Are you sure you want to stop safety monitoring? Your pattern will be cleared.")
+            .setPositiveButton("Yes, Deactivate") { _, _ -> deactivateSafetyMode() }
+            .setNegativeButton("Keep Active", null)
+            .show()
+    }
+
     // ─── ACTIVATE / DEACTIVATE ────────────────────────────────────────────────
 
     private fun activateSafetyMode(minutes: Int) {
@@ -130,13 +125,14 @@ class HomeActivity : AppCompatActivity() {
         totalMs = minutes * 60 * 1000L
 
         binding.btnSafetyMode.text = "Deactivate Safety Mode"
-        binding.btnSafetyMode.setBackgroundColor(getColor(R.color.danger_red))
-        binding.btnSafetyMode.setTextColor(getColor(R.color.white))
+        binding.btnSafetyMode.backgroundTintList =
+            android.content.res.ColorStateList.valueOf(0xFFEF4444.toInt())
         binding.tvStatus.text = "Safety monitoring active"
+        binding.tvStatus.setTextColor(0xFF10B981.toInt())
         binding.tvRingStatus.text = "ACTIVE"
-        binding.tvRingStatus.setTextColor(0xFF4A9EF2.toInt())
+        binding.tvRingStatus.setTextColor(0xFF6C3CE1.toInt())
         binding.tvSafetyLabel.text = "Safety ON"
-        binding.tvSafetyLabel.setTextColor(0xFF4A9EF2.toInt())
+        binding.tvSafetyLabel.setTextColor(0xFF6C3CE1.toInt())
         binding.tvIntervalStat.text = "${minutes}m"
         binding.countdownRing.isActive = true
 
@@ -148,14 +144,18 @@ class HomeActivity : AppCompatActivity() {
         isSafetyModeActive = false
         countDownTimer?.cancel()
 
+        // Clear the saved pattern when timer is deactivated
+        db.savePattern(currentUsername, "")
+
         binding.btnSafetyMode.text = "Activate Safety Mode"
-        binding.btnSafetyMode.setBackgroundColor(0xFF4A9EF2.toInt())
-        binding.btnSafetyMode.setTextColor(getColor(R.color.bg_primary))
-        binding.tvStatus.text = "Safety monitoring inactive"
+        binding.btnSafetyMode.backgroundTintList =
+            android.content.res.ColorStateList.valueOf(0xFF6C3CE1.toInt())
+        binding.tvStatus.text = "You're Secure"
+        binding.tvStatus.setTextColor(0xFF10B981.toInt())
         binding.tvRingStatus.text = "INACTIVE"
-        binding.tvRingStatus.setTextColor(getColor(R.color.text_muted))
+        binding.tvRingStatus.setTextColor(0xFF94A3B8.toInt())
         binding.tvSafetyLabel.text = "Safety OFF"
-        binding.tvSafetyLabel.setTextColor(getColor(R.color.text_primary))
+        binding.tvSafetyLabel.setTextColor(0xFF1A1A2E.toInt())
         binding.tvTimer.text = "--:--"
         binding.tvIntervalStat.text = "--m"
         binding.tvCheckinInfo.text = "Tap button below to activate"
@@ -197,8 +197,15 @@ class HomeActivity : AppCompatActivity() {
     // ─── EMERGENCY ────────────────────────────────────────────────────────────
 
     private fun triggerEmergency() {
-        Toast.makeText(this, "🚨 Emergency alert sent!", Toast.LENGTH_LONG).show()
-        // TODO: SMS + GPS
+        AlertDialog.Builder(this)
+            .setTitle("🚨 Send Emergency Alert?")
+            .setMessage("This will notify your emergency contacts with your location. Continue?")
+            .setPositiveButton("Send Alert") { _, _ ->
+                Toast.makeText(this, "🚨 Emergency alert sent!", Toast.LENGTH_LONG).show()
+                // TODO: SMS + GPS
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     // ─── LOGOUT ───────────────────────────────────────────────────────────────

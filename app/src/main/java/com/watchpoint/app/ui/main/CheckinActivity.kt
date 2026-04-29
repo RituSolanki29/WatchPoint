@@ -10,6 +10,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.watchpoint.app.R
+import com.watchpoint.app.data.DatabaseHelper
 
 /**
  * Full-screen activity shown when the safety timer expires.
@@ -19,7 +20,7 @@ import com.watchpoint.app.R
  */
 class CheckinActivity : AppCompatActivity() {
 
-    private lateinit var prefs: SharedPreferences
+    private lateinit var db: DatabaseHelper
     private lateinit var patternView: PatternLockView
     private lateinit var tvHint: TextView
     private lateinit var tvCountdown: TextView
@@ -27,39 +28,36 @@ class CheckinActivity : AppCompatActivity() {
 
     private var autoAlertTimer: CountDownTimer? = null
     private var intervalMinutes = 15
+    private lateinit var currentUsername: String
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // Layout file
         setContentView(R.layout.dialog_checkin)
 
-        prefs = getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
+        db = DatabaseHelper(this)
         intervalMinutes = intent.getIntExtra("interval_minutes", 15)
+        currentUsername = intent.getStringExtra("username") ?: run {
+            val prefs = getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
+            prefs.getString("logged_in_username", "") ?: ""
+        }
 
-        patternView = findViewById(R.id.patternLockView)
-        tvHint = findViewById(R.id.tvPatternHint)
-        tvCountdown = findViewById(R.id.tvCheckinCountdown)
+        patternView   = findViewById(R.id.patternLockView)
+        tvHint        = findViewById(R.id.tvPatternHint)
+        tvCountdown   = findViewById(R.id.tvCheckinCountdown)
         layoutActions = findViewById(R.id.layoutActions)
 
-        val savedPattern = prefs.getString("pattern_lock", "") ?: ""
+        val savedPattern = db.getPattern(currentUsername) ?: ""
 
         patternView.onPatternComplete = { drawn ->
             val drawnStr = drawn.joinToString(",")
-
             if (drawnStr == savedPattern) {
-                // Correct pattern
                 autoAlertTimer?.cancel()
-
                 patternView.visibility = View.GONE
                 tvHint.text = ""
-                tvCountdown.text = "Pattern verified"
-                tvCountdown.setTextColor(0xFFC8F24A.toInt())
-
+                tvCountdown.text = "✓ Pattern verified — you're safe!"
+                tvCountdown.setTextColor(0xFF10B981.toInt())
                 layoutActions.visibility = View.VISIBLE
-
             } else {
-                // Wrong pattern
                 tvHint.text = "Wrong pattern. Try again."
                 patternView.showError()
             }
@@ -67,12 +65,11 @@ class CheckinActivity : AppCompatActivity() {
 
         // Restart timer
         findViewById<View>(R.id.btnRestartTimer).setOnClickListener {
-            val intent = Intent(this, HomeActivity::class.java).apply {
+            startActivity(Intent(this, HomeActivity::class.java).apply {
                 putExtra("activate_timer", true)
                 putExtra("interval_minutes", intervalMinutes)
                 flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
-            }
-            startActivity(intent)
+            })
             finish()
         }
 
@@ -85,12 +82,11 @@ class CheckinActivity : AppCompatActivity() {
             finish()
         }
 
-        // 60-sec auto alert timer
+        // 60-sec auto alert countdown
         autoAlertTimer = object : CountDownTimer(60_000L, 1000L) {
             override fun onTick(ms: Long) {
                 tvCountdown.text = "Alert sends in ${ms / 1000}s"
             }
-
             override fun onFinish() {
                 triggerEmergencyAlert()
                 finish()
@@ -99,12 +95,8 @@ class CheckinActivity : AppCompatActivity() {
     }
 
     private fun triggerEmergencyAlert() {
+        Toast.makeText(this, "🚨 Emergency alert sent to your contacts!", Toast.LENGTH_LONG).show()
         // TODO: Replace with real SMS / location logic
-        Toast.makeText(
-            this,
-            "Emergency alert sent to your contacts!",
-            Toast.LENGTH_LONG
-        ).show()
     }
 
     override fun onDestroy() {

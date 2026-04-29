@@ -4,23 +4,33 @@
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
 
-    <!-- WatchPoint Brand Palette -->
-    <color name="bg_primary">#0B0F1A</color>
-    <color name="bg_surface">#111827</color>
-    <color name="bg_card">#1A2236</color>
-    <color name="bg_border">#1E2A40</color>
+    <!-- WatchPoint Brand Palette — Purple Design System -->
+    <color name="bg_primary">#F5F5FA</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="bg_card">#FFFFFF</color>
+    <color name="bg_border">#E8E8F0</color>
 
-    <color name="accent_blue">#4A9EF2</color>
-    <!-- keep old name as alias so existing code referencing accent_lime still compiles -->
-    <color name="accent_lime">#4A9EF2</color>
-    <color name="accent_blue_dim">#1A3A5C</color>
-    <color name="accent_blue_border">#2A5A8C</color>
+    <!-- Primary Purple -->
+    <color name="accent_purple">#6C3CE1</color>
+    <color name="accent_purple_dark">#5028C8</color>
+    <color name="accent_purple_light">#EDE8FB</color>
+    <color name="accent_purple_dim">#8B5CF6</color>
 
-    <color name="accent_teal">#4AE8C8</color>
-    <color name="danger_red">#FF4B6E</color>
-    <color name="danger_red_dim">#2E1018</color>
+    <!-- Keep old names as aliases for backward compat -->
+    <color name="accent_blue">#6C3CE1</color>
+    <color name="accent_lime">#6C3CE1</color>
+    <color name="accent_blue_dim">#EDE8FB</color>
+    <color name="accent_blue_border">#C4B5FD</color>
 
-    <color name="text_primary">#F0F4FF</color>
-    <color name="text_secondary">#8B96B0</color>
-    <color name="text_muted">#5A6480</color>
+    <color name="accent_teal">#10B981</color>
+    <color name="danger_red">#EF4444</color>
+    <color name="danger_red_dim">#FEE2E2</color>
+
+    <color name="text_primary">#1A1A2E</color>
+    <color name="text_secondary">#8A8A8A</color>
+    <color name="text_muted">#94A3B8</color>
+
+    <!-- Nav -->
+    <color name="nav_bg">#FFFFFF</color>
+    <color name="nav_inactive">#94A3B8</color>
 </resources>

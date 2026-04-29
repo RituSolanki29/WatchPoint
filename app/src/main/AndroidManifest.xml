@@ -1,19 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET"/>
-
-    <!-- Camera -->
     <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-feature
-        android:name="android.hardware.camera"
-        android:required="false"/>
-
-    <!-- Storage -->
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
 
@@ -25,38 +16,38 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.WatchPoint">
 
-        <!-- Login Screen (Launcher Activity) -->
         <activity
             android:name=".ui.auth.LoginActivity"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
-
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-
         </activity>
 
-        <!-- Register Screen -->
         <activity
             android:name=".ui.auth.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
-        <!-- Home Dashboard -->
         <activity
             android:name=".ui.main.HomeActivity"
             android:exported="false"/>
 
-        <!-- Profile Screen -->
         <activity
             android:name=".ui.main.ProfileActivity"
             android:exported="false"/>
 
         <activity android:name=".ui.main.PatternSetupActivity"/>
-        <activity android:name=".ui.main.CheckinActivity"
+
+        <activity
+            android:name=".ui.main.CheckinActivity"
             android:showOnLockScreen="true"/>
+
+        <!-- EditPasswordActivity kept in manifest to avoid build errors,
+             but is no longer reachable from any UI navigation. -->
+        <activity android:name=".ui.main.EditPasswordActivity" android:exported="false"/>
 
     </application>
 </manifest>
