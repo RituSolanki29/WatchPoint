@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+
+    <!-- Shield body -->
+    <path
+        android:pathData="M60,10 L100,28 L100,62 C100,84 82,100 60,108 C38,100 20,84 20,62 L20,28 Z"
+        android:fillColor="#6C3CE1" />
+
+    <!-- Lighter top half for depth -->
+    <path
+        android:pathData="M60,14 L96,30 L96,62 C96,82 80,97 60,105 L60,14 Z"
+        android:fillColor="#8B5CF6"
+        android:fillAlpha="0.35" />
+
+    <!-- Camera eye outer ring -->
+    <path
+        android:pathData="M60,50 C51.716,50 45,56.716 45,65 C45,73.284 51.716,80 60,80 C68.284,80 75,73.284 75,65 C75,56.716 68.284,50 60,50 Z"
+        android:fillColor="#FFFFFF" />
+    <!-- Camera eye inner -->
+    <path
+        android:pathData="M60,57 C55.582,57 52,60.582 52,65 C52,69.418 55.582,73 60,73 C64.418,73 68,69.418 68,65 C68,60.582 64.418,57 60,57 Z"
+        android:fillColor="#6C3CE1" />
+    <!-- Pupil -->
+    <path
+        android:pathData="M60,61 C57.791,61 56,62.791 56,65 C56,67.209 57.791,69 60,69 C62.209,69 64,67.209 64,65 C64,62.791 62.209,61 60,61 Z"
+        android:fillColor="#FFFFFF" />
+    <!-- Lens highlight -->
+    <path
+        android:pathData="M63,57.5 C64.5,57.5 65.5,58.5 65.5,60 C65.5,60.8 65.1,61.5 64.5,61.9"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round"
+        android:fillColor="@android:color/transparent"
+        android:fillAlpha="0.6" />
+
+</vector>

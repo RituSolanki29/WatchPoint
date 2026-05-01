@@ -30,6 +30,9 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
+        // Back arrow — go back to onboarding or just finish
+        binding.tvBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+
         binding.etUsername.setOnFocusChangeListener { _, _ -> binding.tilUsername.error = null }
         binding.etPassword.setOnFocusChangeListener { _, _ -> binding.tilPassword.error = null }
 
@@ -55,7 +58,6 @@ class LoginActivity : AppCompatActivity() {
         showLoading(false)
 
         if (ok) {
-            // ✅ KEY FIX: store the logged-in username so all data is user-scoped
             prefs.edit()
                 .putBoolean("is_logged_in", true)
                 .putString("logged_in_username", username)
@@ -64,7 +66,6 @@ class LoginActivity : AppCompatActivity() {
             Toast.makeText(this, "Welcome back, $username 👋", Toast.LENGTH_SHORT).show()
             goToHome()
         } else {
-            // Check if user exists to give a precise error
             if (!db.userExists(username)) {
                 binding.tilUsername.error = "Username not found"
             } else {
@@ -77,7 +78,7 @@ class LoginActivity : AppCompatActivity() {
         binding.tilUsername.error = null
         binding.tilPassword.error = null
 
-        if (username.isEmpty()) { binding.tilUsername.error = "Username is required"; return false }
+        if (username.isEmpty()) { binding.tilUsername.error = "Email is required"; return false }
         if (password.isEmpty()) { binding.tilPassword.error = "Password is required"; return false }
         if (password.length < 6) { binding.tilPassword.error = "Minimum 6 characters required"; return false }
         return true

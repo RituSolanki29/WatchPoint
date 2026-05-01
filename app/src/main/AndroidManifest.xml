@@ -16,9 +16,11 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.WatchPoint">
 
+        <!-- SPLASH — new entry point -->
         <activity
-            android:name=".ui.auth.LoginActivity"
+            android:name=".ui.auth.SplashActivity"
             android:exported="true"
+            android:theme="@style/Theme.WatchPoint"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
@@ -26,6 +28,18 @@
             </intent-filter>
         </activity>
 
+        <!-- ONBOARDING -->
+        <activity
+            android:name=".ui.auth.OnboardingActivity"
+            android:exported="false" />
+
+        <!-- LOGIN -->
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
+
+        <!-- REGISTER -->
         <activity
             android:name=".ui.auth.RegisterActivity"
             android:exported="false"
@@ -45,8 +59,6 @@
             android:name=".ui.main.CheckinActivity"
             android:showOnLockScreen="true"/>
 
-        <!-- EditPasswordActivity kept in manifest to avoid build errors,
-             but is no longer reachable from any UI navigation. -->
         <activity android:name=".ui.main.EditPasswordActivity" android:exported="false"/>
 
     </application>

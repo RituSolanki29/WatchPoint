@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="180"
+    android:viewportHeight="180">
+
+    <!-- Background circle light purple -->
+    <path
+        android:pathData="M90,170 C134.183,170 170,134.183 170,90 C170,45.817 134.183,10 90,10 C45.817,10 10,45.817 10,90 C10,134.183 45.817,170 90,170 Z"
+        android:fillColor="#EDE8FB" />
+
+    <!-- Main shield body -->
+    <path
+        android:pathData="M90,30 L130,48 L130,90 C130,114 110,132 90,140 C70,132 50,114 50,90 L50,48 Z"
+        android:fillColor="#6C3CE1" />
+
+    <!-- Shield lighter gradient overlay -->
+    <path
+        android:pathData="M90,34 L126,50 L126,90 C126,112 108,129 90,137 L90,34 Z"
+        android:fillColor="#8B5CF6"
+        android:fillAlpha="0.4" />
+
+    <!-- Camera/eye circle on shield -->
+    <path
+        android:pathData="M90,72 C82.268,72 76,78.268 76,86 C76,93.732 82.268,100 90,100 C97.732,100 104,93.732 104,86 C104,78.268 97.732,72 90,72 Z"
+        android:fillColor="#FFFFFF" />
+    <path
+        android:pathData="M90,79 C86.134,79 83,82.134 83,86 C83,89.866 86.134,93 90,93 C93.866,93 97,89.866 97,86 C97,82.134 93.866,79 90,79 Z"
+        android:fillColor="#6C3CE1" />
+    <path
+        android:pathData="M90,83 C88.343,83 87,84.343 87,86 C87,87.657 88.343,89 90,89 C91.657,89 93,87.657 93,86 C93,84.343 91.657,83 90,83 Z"
+        android:fillColor="#FFFFFF" />
+
+    <!-- Small decorative dots -->
+    <path
+        android:pathData="M145,65 C147.761,65 150,62.761 150,60 C150,57.239 147.761,55 145,55 C142.239,55 140,57.239 140,60 C140,62.761 142.239,65 145,65 Z"
+        android:fillColor="#C4B5FD" />
+    <path
+        android:pathData="M35,80 C37.209,80 39,78.209 39,76 C39,73.791 37.209,72 35,72 C32.791,72 31,73.791 31,76 C31,78.209 32.791,80 35,80 Z"
+        android:fillColor="#C4B5FD" />
+    <path
+        android:pathData="M148,105 C149.657,105 151,103.657 151,102 C151,100.343 149.657,99 148,99 C146.343,99 145,100.343 145,102 C145,103.657 146.343,105 148,105 Z"
+        android:fillColor="#8B5CF6" />
+
+    <!-- Checkmark circle bottom right -->
+    <path
+        android:pathData="M130,115 C141.046,115 150,106.046 150,95 C150,83.954 141.046,75 130,75 C118.954,75 110,83.954 110,95 C110,106.046 118.954,115 130,115 Z"
+        android:fillColor="#10B981" />
+    <path
+        android:pathData="M122,95 L127,100 L138,89"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="@android:color/transparent" />
+
+</vector>
