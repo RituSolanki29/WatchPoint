@@ -1,81 +1,73 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
-    app:cardBackgroundColor="#111827"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="0dp">
+    android:orientation="vertical">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="14dp">
+        android:layout_height="62dp"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:clickable="true"
+        android:focusable="true"
+        android:background="?attr/selectableItemBackground">
 
-        <!-- Header -->
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp">
-
+        <!-- Avatar circle -->
+        <FrameLayout
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_avatar_large">
             <TextView
-                android:id="@+id/tvContactLabel"
+                android:id="@+id/tvInitial"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="J"
+                android:textColor="#6C3CE1"
+                android:textSize="16sp"
+                android:fontFamily="sans-serif-medium" />
+        </FrameLayout>
+
+        <!-- Name + phone -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_marginStart="14dp">
+            <TextView
+                android:id="@+id/tvContactName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Contact 1"
-                android:textColor="#F0F4FF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
-
-            <ImageButton
-                android:id="@+id/btnDeleteContact"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_alignParentEnd="true"
-                android:background="@drawable/bg_stepper_btn"
-                android:src="@android:drawable/ic_delete"
-                app:tint="#5A6480"
-                android:contentDescription="Delete contact" />
-        </RelativeLayout>
-
-        <!-- Name -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilContactName"
-            style="@style/WPOutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Name"
-            android:layout_marginBottom="8dp"
-            app:boxBackgroundColor="#1A2236"
-            app:hintTextColor="#5A6480">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etContactName"
-                android:layout_width="match_parent"
+                android:text="John Doe"
+                android:textColor="#1A1A2E"
+                android:textSize="14sp"
+                android:fontFamily="sans-serif-medium" />
+            <TextView
+                android:id="@+id/tvContactPhone"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textColor="#F0F4FF" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:text="+1 234 567 890"
+                android:textColor="#94A3B8"
+                android:textSize="12sp"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
 
-        <!-- Phone -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/tilContactPhone"
-            style="@style/WPOutlinedBox"
-            android:layout_width="match_parent"
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:hint="Phone"
-            app:boxBackgroundColor="#1A2236"
-            app:hintTextColor="#5A6480">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/etContactPhone"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="phone"
-                android:textColor="#F0F4FF" />
-        </com.google.android.material.textfield.TextInputLayout>
-
+            android:text="›"
+            android:textColor="#94A3B8"
+            android:textSize="20sp" />
     </LinearLayout>
 
-</androidx.cardview.widget.CardView>
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0.5dp"
+        android:layout_marginStart="72dp"
+        android:background="#F0F0F0" />
+</LinearLayout>

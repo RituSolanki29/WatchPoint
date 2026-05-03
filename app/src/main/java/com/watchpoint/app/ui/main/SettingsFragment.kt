@@ -1,0 +1,77 @@
+package com.watchpoint.app.ui.main
+
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
+import androidx.fragment.app.Fragment
+import com.watchpoint.app.databinding.FragmentSettingsBinding
+import com.watchpoint.app.ui.auth.LoginActivity
+
+class SettingsFragment : Fragment() {
+
+    private var _binding: FragmentSettingsBinding? = null
+    private val binding get() = _binding!!
+    private lateinit var prefs: SharedPreferences
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentSettingsBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        prefs = requireContext().getSharedPreferences("watchpoint_prefs", Context.MODE_PRIVATE)
+
+        binding.rowGeneral.setOnClickListener {
+            Toast.makeText(requireContext(), "General settings coming soon", Toast.LENGTH_SHORT).show()
+        }
+        binding.rowSecuritySettings.setOnClickListener {
+            startActivity(Intent(requireContext(), EditPasswordActivity::class.java))
+        }
+        binding.rowNotifSettings.setOnClickListener {
+            Toast.makeText(requireContext(), "Notification settings coming soon", Toast.LENGTH_SHORT).show()
+        }
+        binding.rowCameraSettings.setOnClickListener {
+            Toast.makeText(requireContext(), "Camera settings coming soon", Toast.LENGTH_SHORT).show()
+        }
+        binding.rowAbout.setOnClickListener {
+            AlertDialog.Builder(requireContext())
+                .setTitle("About WatchPoint")
+                .setMessage("WatchPoint v1.0\n\nSmart Security. Real-time Protection.\n\nWatchPoint keeps you and your loved ones safe by monitoring your surroundings and alerting your emergency contacts when you need help.")
+                .setPositiveButton("OK", null)
+                .show()
+        }
+        binding.rowHelp.setOnClickListener {
+            Toast.makeText(requireContext(), "Help & Support coming soon", Toast.LENGTH_SHORT).show()
+        }
+        binding.rowLogout.setOnClickListener { confirmLogout() }
+    }
+
+    private fun confirmLogout() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Log Out")
+            .setMessage("Are you sure you want to log out?")
+            .setPositiveButton("Log Out") { _, _ ->
+                prefs.edit()
+                    .putBoolean("is_logged_in", false)
+                    .remove("logged_in_username")
+                    .apply()
+                startActivity(Intent(requireContext(), LoginActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                })
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+}

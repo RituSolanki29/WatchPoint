@@ -16,47 +16,40 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.WatchPoint">
 
-        <!-- SPLASH — new entry point -->
+        <!-- SPLASH — launcher entry point -->
         <activity
             android:name=".ui.auth.SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.WatchPoint"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.WatchPoint">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
 
-        <!-- ONBOARDING -->
-        <activity
-            android:name=".ui.auth.OnboardingActivity"
-            android:exported="false" />
+        <activity android:name=".ui.auth.OnboardingActivity" android:exported="false"/>
 
-        <!-- LOGIN -->
         <activity
             android:name=".ui.auth.LoginActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
-        <!-- REGISTER -->
         <activity
             android:name=".ui.auth.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
+        <!-- Main shell — hosts all fragments via bottom nav -->
         <activity
             android:name=".ui.main.HomeActivity"
-            android:exported="false"/>
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
 
-        <activity
-            android:name=".ui.main.ProfileActivity"
-            android:exported="false"/>
-
-        <activity android:name=".ui.main.PatternSetupActivity"/>
+        <activity android:name=".ui.main.PatternSetupActivity" android:exported="false"/>
 
         <activity
             android:name=".ui.main.CheckinActivity"
+            android:exported="false"
             android:showOnLockScreen="true"/>
 
         <activity android:name=".ui.main.EditPasswordActivity" android:exported="false"/>
