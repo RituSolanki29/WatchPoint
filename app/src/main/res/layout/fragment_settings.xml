@@ -110,7 +110,7 @@
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 
-            <!-- Log Out -->
+            <!-- Delete Account -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -118,7 +118,7 @@
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp">
                 <LinearLayout
-                    android:id="@+id/rowLogout"
+                    android:id="@+id/rowDeleteAccount"
                     android:layout_width="match_parent"
                     android:layout_height="58dp"
                     android:orientation="horizontal"
@@ -128,8 +128,8 @@
                     android:clickable="true"
                     android:focusable="true"
                     android:background="?attr/selectableItemBackground">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🚪" android:textSize="18sp" android:layout_marginEnd="14dp" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Log Out" android:textColor="#EF4444" android:textSize="14sp" android:fontFamily="sans-serif-medium" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🗑" android:textSize="18sp" android:layout_marginEnd="14dp" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Delete Account" android:textColor="#EF4444" android:textSize="14sp" android:fontFamily="sans-serif-medium" />
                 </LinearLayout>
             </androidx.cardview.widget.CardView>
 

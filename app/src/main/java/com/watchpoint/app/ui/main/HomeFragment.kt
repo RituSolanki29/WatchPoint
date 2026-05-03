@@ -50,9 +50,8 @@ class HomeFragment : Fragment() {
         binding.cardAlerts.setOnClickListener {
             Toast.makeText(requireContext(), "No new alerts", Toast.LENGTH_SHORT).show()
         }
-        binding.cardDevices.setOnClickListener {
-            showIntervalPicker()
-        }
+        binding.btnLogout.setOnClickListener { confirmLogout() }
+        binding.cardDevices.setOnClickListener { showIntervalPicker() }
         refreshUI()
     }
 
@@ -203,6 +202,24 @@ class HomeFragment : Fragment() {
     private fun IntArray.indexOf(value: Int): Int {
         forEachIndexed { i, v -> if (v == value) return i }
         return -1
+    }
+
+    private fun confirmLogout() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Log Out")
+            .setMessage("Are you sure you want to log out?")
+            .setPositiveButton("Log Out") { _, _ ->
+                prefs.edit()
+                    .putBoolean("is_logged_in", false)
+                    .remove("logged_in_username")
+                    .apply()
+                countDownTimer?.cancel()
+                startActivity(android.content.Intent(requireContext(), com.watchpoint.app.ui.auth.LoginActivity::class.java).apply {
+                    flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
+                })
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     override fun onDestroyView() {

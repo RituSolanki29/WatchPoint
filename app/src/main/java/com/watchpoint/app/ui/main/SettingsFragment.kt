@@ -47,8 +47,8 @@ class SettingsFragment : Fragment() {
                 .setTitle("About WatchPoint")
                 .setMessage(
                     "WatchPoint v1.0\n\nSmart Security. Real-time Protection.\n\n" +
-                            "WatchPoint keeps you and your loved ones safe by monitoring " +
-                            "your surroundings and alerting your emergency contacts when you need help."
+                    "WatchPoint keeps you and your loved ones safe by monitoring " +
+                    "your surroundings and alerting your emergency contacts when you need help."
                 )
                 .setPositiveButton("OK", null)
                 .show()
@@ -56,19 +56,18 @@ class SettingsFragment : Fragment() {
         binding.rowHelp.setOnClickListener {
             Toast.makeText(requireContext(), "Help & Support coming soon", Toast.LENGTH_SHORT).show()
         }
-        binding.rowLogout.setOnClickListener { confirmLogout() }
+        binding.rowDeleteAccount.setOnClickListener { confirmDeleteAccount() }
     }
 
-    private fun confirmLogout() {
+    private fun confirmDeleteAccount() {
         AlertDialog.Builder(requireContext())
-            .setTitle("Log Out")
-            .setMessage("Are you sure you want to log out?")
-            .setPositiveButton("Log Out") { _, _ ->
-                prefs.edit()
-                    .putBoolean("is_logged_in", false)
-                    .remove("logged_in_username")
-                    .apply()
-                startActivity(Intent(requireContext(), LoginActivity::class.java).apply {
+            .setTitle("Delete Account")
+            .setMessage("This will permanently delete your account and all data. This cannot be undone. Are you sure?")
+            .setPositiveButton("Delete") { _, _ ->
+                val username = prefs.getString("logged_in_username", "") ?: ""
+                DatabaseHelper(requireContext()).deleteAccount(username)
+                prefs.edit().clear().apply()
+                startActivity(Intent(requireContext(), com.watchpoint.app.ui.auth.LoginActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 })
             }

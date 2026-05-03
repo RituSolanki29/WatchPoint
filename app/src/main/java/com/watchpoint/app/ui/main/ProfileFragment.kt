@@ -80,7 +80,6 @@ class ProfileFragment : Fragment() {
         binding.rowNotifications.setOnClickListener {
             Toast.makeText(requireContext(), "Notification settings coming soon", Toast.LENGTH_SHORT).show()
         }
-        binding.rowLogout.setOnClickListener { confirmLogout() }
     }
 
     override fun onResume() {
@@ -149,7 +148,9 @@ class ProfileFragment : Fragment() {
             .setTitle("Change Photo")
             .setItems(arrayOf("Take Photo", "Choose from Gallery")) { _, which ->
                 if (which == 0) {
-                    cameraLauncher.launch(Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE))
+                    cameraLauncher.launch(
+                        Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+                    )
                 } else {
                     galleryLauncher.launch(
                         Intent(Intent.ACTION_PICK,
@@ -163,25 +164,6 @@ class ProfileFragment : Fragment() {
         val out = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, 70, out)
         db.savePhoto(currentUsername, Base64.encodeToString(out.toByteArray(), Base64.DEFAULT))
-    }
-
-    private fun confirmLogout() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Log Out")
-            .setMessage("Are you sure you want to log out?")
-            .setPositiveButton("Log Out") { _, _ -> logout() }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun logout() {
-        prefs.edit()
-            .putBoolean("is_logged_in", false)
-            .remove("logged_in_username")
-            .apply()
-        startActivity(Intent(requireContext(), LoginActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-        })
     }
 
     override fun onDestroyView() {
