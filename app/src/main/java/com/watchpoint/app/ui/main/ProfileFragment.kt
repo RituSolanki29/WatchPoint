@@ -7,11 +7,13 @@ import android.content.SharedPreferences
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.text.InputType
 import android.util.Base64
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
@@ -30,7 +32,9 @@ class ProfileFragment : Fragment() {
     private lateinit var db: DatabaseHelper
     private lateinit var currentUsername: String
 
-    private val cameraLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    private val cameraLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             (result.data?.extras?.get("data") as? Bitmap)?.let {
                 binding.ivProfilePhoto.setImageBitmap(it)
@@ -39,17 +43,23 @@ class ProfileFragment : Fragment() {
         }
     }
 
-    private val galleryLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+    private val galleryLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
             result.data?.data?.let { uri ->
-                val bmp = BitmapFactory.decodeStream(requireContext().contentResolver.openInputStream(uri))
+                val bmp = BitmapFactory.decodeStream(
+                    requireContext().contentResolver.openInputStream(uri)
+                )
                 binding.ivProfilePhoto.setImageBitmap(bmp)
                 savePhotoToDB(bmp)
             }
         }
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentProfileBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -63,27 +73,23 @@ class ProfileFragment : Fragment() {
         loadProfile()
 
         binding.ivProfile.setOnClickListener { showPhotoOptions() }
-
         binding.rowPersonalInfo.setOnClickListener { showEditProfileDialog() }
-
         binding.rowSecurity.setOnClickListener {
-            startActivity(Intent(requireContext(), EditPasswordActivity::class.java))
+            Toast.makeText(requireContext(), "Security settings coming soon", Toast.LENGTH_SHORT).show()
         }
-
         binding.rowNotifications.setOnClickListener {
             Toast.makeText(requireContext(), "Notification settings coming soon", Toast.LENGTH_SHORT).show()
         }
-
         binding.rowLogout.setOnClickListener { confirmLogout() }
     }
 
     override fun onResume() {
         super.onResume()
-        loadProfile()
+        if (::db.isInitialized) loadProfile()
     }
 
     private fun loadProfile() {
-        if (!isAdded) return
+        if (!isAdded || _binding == null) return
         val profile = db.getProfile(currentUsername)
         binding.tvProfileName.text = if (profile.name.isNotBlank()) profile.name else "Your Name"
         binding.tvProfileUsername.text = currentUsername
@@ -91,21 +97,33 @@ class ProfileFragment : Fragment() {
         profile.photo?.let {
             try {
                 val bytes = Base64.decode(it, Base64.DEFAULT)
-                binding.ivProfilePhoto.setImageBitmap(BitmapFactory.decodeByteArray(bytes, 0, bytes.size))
+                binding.ivProfilePhoto.setImageBitmap(
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+                )
             } catch (_: Exception) {}
         }
     }
 
     private fun showEditProfileDialog() {
-        val dialogView = LayoutInflater.from(requireContext()).inflate(android.R.layout.simple_list_item_1, null, false)
-        // Use a simple AlertDialog with EditTexts
-        val layout = android.widget.LinearLayout(requireContext()).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(48, 32, 48, 16)
-        }
         val profile = db.getProfile(currentUsername)
-        val etName = EditText(requireContext()).apply { hint = "Full Name"; setText(profile.name) }
-        val etPhone = EditText(requireContext()).apply { hint = "Phone Number"; setText(profile.phone); inputType = android.text.InputType.TYPE_CLASS_PHONE }
+        val layout = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(64, 32, 64, 16)
+        }
+        val etName = EditText(requireContext()).apply {
+            hint = "Full Name"
+            inputType = InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+            setText(profile.name)
+        }
+        val etPhone = EditText(requireContext()).apply {
+            hint = "Phone Number"
+            inputType = InputType.TYPE_CLASS_PHONE
+            setText(profile.phone)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).also { it.topMargin = 24 }
+        }
         layout.addView(etName)
         layout.addView(etPhone)
 
@@ -113,7 +131,12 @@ class ProfileFragment : Fragment() {
             .setTitle("Personal Information")
             .setView(layout)
             .setPositiveButton("Save") { _, _ ->
-                db.saveProfile(currentUsername, etName.text.toString().trim(), etPhone.text.toString().trim(), profile.address)
+                db.saveProfile(
+                    currentUsername,
+                    etName.text.toString().trim(),
+                    etPhone.text.toString().trim(),
+                    profile.address
+                )
                 loadProfile()
                 Toast.makeText(requireContext(), "Profile updated!", Toast.LENGTH_SHORT).show()
             }
@@ -128,10 +151,12 @@ class ProfileFragment : Fragment() {
                 if (which == 0) {
                     cameraLauncher.launch(Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE))
                 } else {
-                    galleryLauncher.launch(Intent(Intent.ACTION_PICK, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI))
+                    galleryLauncher.launch(
+                        Intent(Intent.ACTION_PICK,
+                            android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+                    )
                 }
-            }
-            .show()
+            }.show()
     }
 
     private fun savePhotoToDB(bitmap: Bitmap) {

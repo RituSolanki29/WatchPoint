@@ -7,6 +7,10 @@ import android.os.CountDownTimer
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.watchpoint.app.data.DatabaseHelper
@@ -38,16 +42,16 @@ class HomeFragment : Fragment() {
         currentUsername = prefs.getString("logged_in_username", "") ?: ""
 
         binding.btnSafetyMode.setOnClickListener {
-            if (isSafetyModeActive) promptDeactivate() else showTimerSetup()
+            if (isSafetyModeActive) promptDeactivate() else startPatternSetupFlow()
         }
         binding.cardPeople.setOnClickListener {
-            (activity as? HomeActivity)?.switchTab(2)
+            (activity as? HomeActivity)?.switchTab(1)
         }
         binding.cardAlerts.setOnClickListener {
-            android.widget.Toast.makeText(requireContext(), "No new alerts", android.widget.Toast.LENGTH_SHORT).show()
+            Toast.makeText(requireContext(), "No new alerts", Toast.LENGTH_SHORT).show()
         }
         binding.cardDevices.setOnClickListener {
-            (activity as? HomeActivity)?.switchTab(1)
+            showIntervalPicker()
         }
         refreshUI()
     }
@@ -58,7 +62,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun refreshUI() {
-        if (!isAdded) return
+        if (!isAdded || _binding == null) return
         val profile = db.getProfile(currentUsername)
         val displayName = if (profile.name.isNotBlank()) profile.name else currentUsername
         binding.tvWelcome.text = "Hello, $displayName! 👋"
@@ -66,32 +70,57 @@ class HomeFragment : Fragment() {
         binding.tvContactCount.text = "$contactCount Contacts"
     }
 
-    private fun showTimerSetup() {
-        TimerSetupBottomSheet { minutes ->
-            intervalMinutes = minutes
-            val hasPattern = !db.getPattern(currentUsername).isNullOrBlank()
-            if (hasPattern) {
-                activateSafetyMode(minutes)
-            } else {
+    // ─── STEP 1: Tap "Activate" → pick interval → pattern setup ─────────────
+
+    private fun startPatternSetupFlow() {
+        showIntervalPickerThenPattern()
+    }
+
+    private fun showIntervalPickerThenPattern() {
+        val options = arrayOf("5 minutes", "15 minutes", "30 minutes", "60 minutes")
+        val values  = intArrayOf(5, 15, 30, 60)
+        var selected = 1 // default 15 min
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Set Safety Interval")
+            .setSingleChoiceItems(options, selected) { _, which -> selected = which }
+            .setPositiveButton("Next") { _, _ ->
+                intervalMinutes = values[selected]
+                // Clear any old pattern so setup always runs
+                db.savePattern(currentUsername, "")
                 startActivity(Intent(requireContext(), PatternSetupActivity::class.java).apply {
-                    putExtra("interval_minutes", minutes)
+                    putExtra("interval_minutes", intervalMinutes)
                     putExtra("username", currentUsername)
                 })
             }
-        }.show(parentFragmentManager, "TimerSetup")
-    }
-
-    private fun promptDeactivate() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Deactivate Safety Mode?")
-            .setMessage("Are you sure you want to stop safety monitoring?")
-            .setPositiveButton("Yes, Deactivate") { _, _ -> deactivateSafetyMode() }
-            .setNegativeButton("Keep Active", null)
+            .setNegativeButton("Cancel", null)
             .show()
     }
 
+    private fun showIntervalPicker() {
+        if (isSafetyModeActive) {
+            Toast.makeText(requireContext(), "Deactivate safety mode first to change interval", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val options = arrayOf("5 minutes", "15 minutes", "30 minutes", "60 minutes")
+        val values  = intArrayOf(5, 15, 30, 60)
+        var selected = values.indexOf(intervalMinutes).takeIf { it >= 0 } ?: 1
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Check-in Interval")
+            .setSingleChoiceItems(options, selected) { _, which -> selected = which }
+            .setPositiveButton("Set") { _, _ ->
+                intervalMinutes = values[selected]
+                binding.tvIntervalStat.text = "$intervalMinutes min"
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    // ─── Called by HomeActivity after PatternSetupActivity returns ────────────
+
     fun activateSafetyMode(minutes: Int) {
-        if (!isAdded) return
+        if (!isAdded || _binding == null) return
         isSafetyModeActive = true
         totalMs = minutes * 60 * 1000L
         intervalMinutes = minutes
@@ -104,13 +133,26 @@ class HomeFragment : Fragment() {
         binding.tvRingStatus.setTextColor(0xFF6C3CE1.toInt())
         binding.tvSafetyLabel.text = "Safety ON"
         binding.tvSafetyLabel.setTextColor(0xFF6C3CE1.toInt())
-        binding.tvIntervalStat.text = "${minutes} min"
+        binding.tvIntervalStat.text = "$minutes min"
         binding.countdownRing.isActive = true
         startCountdown(totalMs)
     }
 
+    fun forceDeactivate() {
+        deactivateSafetyMode()
+    }
+
+    private fun promptDeactivate() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Deactivate Safety Mode?")
+            .setMessage("Are you sure you want to stop safety monitoring?")
+            .setPositiveButton("Yes, Deactivate") { _, _ -> deactivateSafetyMode() }
+            .setNegativeButton("Keep Active", null)
+            .show()
+    }
+
     private fun deactivateSafetyMode() {
-        if (!isAdded) return
+        if (!isAdded || _binding == null) return
         isSafetyModeActive = false
         countDownTimer?.cancel()
         db.savePattern(currentUsername, "")
@@ -134,7 +176,7 @@ class HomeFragment : Fragment() {
         countDownTimer?.cancel()
         countDownTimer = object : CountDownTimer(durationMs, 1000L) {
             override fun onTick(ms: Long) {
-                if (!isAdded) return
+                if (!isAdded || _binding == null) return
                 val m = (ms / 60000).toInt()
                 val s = ((ms % 60000) / 1000).toInt()
                 binding.tvTimer.text = "%02d:%02d".format(m, s)
@@ -143,7 +185,7 @@ class HomeFragment : Fragment() {
                 binding.countdownRing.isActive = true
             }
             override fun onFinish() {
-                if (!isAdded) return
+                if (!isAdded || _binding == null) return
                 binding.countdownRing.setProgress(0f)
                 binding.countdownRing.isActive = false
                 if (isSafetyModeActive) launchCheckin()
@@ -156,6 +198,11 @@ class HomeFragment : Fragment() {
             putExtra("interval_minutes", intervalMinutes)
             putExtra("username", currentUsername)
         })
+    }
+
+    private fun IntArray.indexOf(value: Int): Int {
+        forEachIndexed { i, v -> if (v == value) return i }
+        return -1
     }
 
     override fun onDestroyView() {

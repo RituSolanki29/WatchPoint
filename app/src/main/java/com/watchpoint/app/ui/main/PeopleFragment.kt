@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -28,7 +29,9 @@ class PeopleFragment : Fragment() {
     private lateinit var currentUsername: String
     private var allContacts = listOf<DatabaseHelper.Contact>()
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentPeopleBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -53,7 +56,7 @@ class PeopleFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        loadContacts()
+        if (::db.isInitialized) loadContacts()
     }
 
     private fun loadContacts() {
@@ -63,44 +66,148 @@ class PeopleFragment : Fragment() {
 
     private fun filterContacts(query: String) {
         val filtered = if (query.isBlank()) allContacts
-        else allContacts.filter { it.name.contains(query, ignoreCase = true) || it.phone.contains(query) }
+        else allContacts.filter {
+            it.name.contains(query, ignoreCase = true) || it.phone.contains(query)
+        }
         renderContacts(filtered)
     }
 
     private fun renderContacts(contacts: List<DatabaseHelper.Contact>) {
-        if (!isAdded) return
+        if (!isAdded || _binding == null) return
         binding.contactsContainer.removeAllViews()
+
         if (contacts.isEmpty()) {
             binding.emptyState.visibility = View.VISIBLE
-        } else {
-            binding.emptyState.visibility = View.GONE
-            contacts.forEachIndexed { index, contact ->
-                val row = LayoutInflater.from(requireContext())
-                    .inflate(R.layout.item_contact_person, binding.contactsContainer, false)
+            return
+        }
 
-                val initial = contact.name.firstOrNull()?.uppercase() ?: "?"
-                row.findViewById<TextView>(R.id.tvInitial).text = initial
-                row.findViewById<TextView>(R.id.tvContactName).text = contact.name
-                row.findViewById<TextView>(R.id.tvContactPhone).text = contact.phone
+        binding.emptyState.visibility = View.GONE
 
-                row.setOnLongClickListener {
-                    showDeleteDialog(contact, index)
-                    true
-                }
-                binding.contactsContainer.addView(row)
+        contacts.forEachIndexed { index, contact ->
+            // Build the row programmatically to avoid inflate+findViewById issues
+            val rowContainer = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
             }
+
+            val row = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dpToPx(62)
+                )
+                setPadding(dpToPx(16), 0, dpToPx(16), 0)
+                isClickable = true
+                isFocusable = true
+                setBackgroundResource(android.R.attr.selectableItemBackground.let {
+                    val ta = requireContext().obtainStyledAttributes(intArrayOf(it))
+                    val resId = ta.getResourceId(0, 0)
+                    ta.recycle()
+                    resId
+                })
+            }
+
+            // Avatar circle with initial
+            val avatarBg = FrameLayout(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(dpToPx(42), dpToPx(42)).also {
+                    it.marginEnd = dpToPx(14)
+                }
+                setBackgroundResource(R.drawable.bg_avatar_large)
+            }
+            val tvInitial = TextView(requireContext()).apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                )
+                gravity = android.view.Gravity.CENTER
+                text = contact.name.firstOrNull()?.uppercase() ?: "?"
+                setTextColor(0xFF6C3CE1.toInt())
+                textSize = 16f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            }
+            avatarBg.addView(tvInitial)
+            row.addView(avatarBg)
+
+            // Name + phone column
+            val textCol = LinearLayout(requireContext()).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val tvName = TextView(requireContext()).apply {
+                text = contact.name
+                setTextColor(0xFF1A1A2E.toInt())
+                textSize = 14f
+                typeface = android.graphics.Typeface.DEFAULT_BOLD
+            }
+            val tvPhone = TextView(requireContext()).apply {
+                text = contact.phone
+                setTextColor(0xFF94A3B8.toInt())
+                textSize = 12f
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).also { it.topMargin = dpToPx(2) }
+            }
+            textCol.addView(tvName)
+            textCol.addView(tvPhone)
+            row.addView(textCol)
+
+            // Chevron
+            val tvChevron = TextView(requireContext()).apply {
+                text = "›"
+                setTextColor(0xFF94A3B8.toInt())
+                textSize = 20f
+            }
+            row.addView(tvChevron)
+
+            // Long press to delete
+            row.setOnLongClickListener {
+                showDeleteDialog(contact, index)
+                true
+            }
+
+            rowContainer.addView(row)
+
+            // Divider
+            val divider = View(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 1
+                ).also { it.marginStart = dpToPx(72) }
+                setBackgroundColor(0xFFF0F0F0.toInt())
+            }
+            rowContainer.addView(divider)
+
+            binding.contactsContainer.addView(rowContainer)
         }
     }
 
     private fun showAddContactDialog() {
-        val dialogView = LayoutInflater.from(requireContext())
-            .inflate(R.layout.dialog_add_contact, null, false)
-        val etName = dialogView.findViewById<EditText>(R.id.etContactName)
-        val etPhone = dialogView.findViewById<EditText>(R.id.etContactPhone)
+        val layout = LinearLayout(requireContext()).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dpToPx(24), dpToPx(16), dpToPx(24), dpToPx(8))
+        }
+        val etName = EditText(requireContext()).apply {
+            hint = "Full Name"
+            inputType = android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+        }
+        val etPhone = EditText(requireContext()).apply {
+            hint = "Phone Number"
+            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).also { it.topMargin = dpToPx(12) }
+        }
+        layout.addView(etName)
+        layout.addView(etPhone)
 
         AlertDialog.Builder(requireContext())
             .setTitle("Add Emergency Contact")
-            .setView(dialogView)
+            .setView(layout)
             .setPositiveButton("Add") { _, _ ->
                 val name = etName.text.toString().trim()
                 val phone = etPhone.text.toString().trim()
@@ -132,6 +239,9 @@ class PeopleFragment : Fragment() {
             .setNegativeButton("Cancel", null)
             .show()
     }
+
+    private fun dpToPx(dp: Int): Int =
+        (dp * resources.displayMetrics.density).toInt()
 
     override fun onDestroyView() {
         super.onDestroyView()

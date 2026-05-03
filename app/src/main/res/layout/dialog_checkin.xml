@@ -11,17 +11,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#6C3CE1"
-        android:paddingLeft="20dp"
-        android:paddingRight="20dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="20dp"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="24dp"
+        android:paddingBottom="24dp"
         android:orientation="vertical"
         android:gravity="center">
 
         <TextView
+            android:id="@+id/tvPatternTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Check-In Required"
+            android:text="Check-in Required"
             android:textColor="#FFFFFF"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -30,9 +31,9 @@
             android:id="@+id/tvCheckinCountdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Alert sends in 60s"
+            android:text=""
             android:textColor="#E9D5FF"
-            android:textSize="14sp"
+            android:textSize="13sp"
             android:layout_marginTop="6dp" />
     </LinearLayout>
 
@@ -46,25 +47,16 @@
         android:padding="24dp">
 
         <TextView
+            android:id="@+id/tvPatternHint"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Draw your pattern to confirm you're safe"
             android:textColor="#1A1A2E"
-            android:textSize="16sp"
-            android:textStyle="bold"
+            android:textSize="15sp"
             android:gravity="center"
-            android:layout_marginBottom="6dp" />
+            android:layout_marginBottom="20dp" />
 
-        <TextView
-            android:id="@+id/tvPatternHint"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text=""
-            android:textColor="#EF4444"
-            android:textSize="13sp"
-            android:layout_marginBottom="16dp" />
-
-        <!-- Pattern Lock in a card -->
+        <!-- Pattern Lock -->
         <androidx.cardview.widget.CardView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -78,7 +70,7 @@
                 android:padding="16dp" />
         </androidx.cardview.widget.CardView>
 
-        <!-- Actions — shown after correct pattern -->
+        <!-- Actions container — shown after correct pattern OR photo verification -->
         <LinearLayout
             android:id="@+id/layoutActions"
             android:layout_width="match_parent"
@@ -91,7 +83,7 @@
                 android:id="@+id/btnRestartTimer"
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
-                android:text="✓  I'm Safe — Restart Timer"
+                android:text="✓  Restart Timer"
                 android:textAllCaps="false"
                 android:backgroundTint="#6C3CE1"
                 android:textColor="#FFFFFF"
@@ -112,6 +104,7 @@
                 android:layout_marginTop="10dp"
                 app:cornerRadius="14dp" />
         </LinearLayout>
+
     </LinearLayout>
 
 </LinearLayout>

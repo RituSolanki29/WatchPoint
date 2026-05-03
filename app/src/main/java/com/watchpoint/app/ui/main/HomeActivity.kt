@@ -18,9 +18,6 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var db: DatabaseHelper
     private lateinit var currentUsername: String
 
-    private var currentTabIndex = 0
-
-    // Nav icon/label pairs in tab order: Home, Timer, [SOS], People, Profile, Settings
     private val PURPLE = 0xFF6C3CE1.toInt()
     private val GREY   = 0xFF94A3B8.toInt()
 
@@ -35,18 +32,20 @@ class HomeActivity : AppCompatActivity() {
 
         if (currentUsername.isEmpty()) { logout(); return }
 
-        // Load default tab
         switchTab(0)
 
-        binding.navHome.setOnClickListener { switchTab(0) }
-        binding.navTimer.setOnClickListener { switchTab(1) }
-        binding.navPeople.setOnClickListener { switchTab(2) }
-        binding.navProfile.setOnClickListener { switchTab(3) }
-        binding.navSettings.setOnClickListener { switchTab(4) }
+        binding.navHome.setOnClickListener     { switchTab(0) }
+        binding.navPeople.setOnClickListener   { switchTab(1) }
+        binding.navProfile.setOnClickListener  { switchTab(2) }
+        binding.navSettings.setOnClickListener { switchTab(3) }
+        binding.btnSOS.setOnClickListener      { triggerSOS() }
 
-        binding.btnSOS.setOnClickListener { triggerSOS() }
+        handleIncomingIntents()
+    }
 
-        // Handle incoming intent from PatternSetupActivity / CheckinActivity
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
         handleIncomingIntents()
     }
 
@@ -54,54 +53,50 @@ class HomeActivity : AppCompatActivity() {
         if (intent.getBooleanExtra("activate_timer", false)) {
             val minutes = intent.getIntExtra("interval_minutes", 15)
             switchTab(0)
-            (getFragment(0) as? HomeFragment)?.activateSafetyMode(minutes)
+            val frag = supportFragmentManager.findFragmentByTag("home") as? HomeFragment
+            frag?.activateSafetyMode(minutes)
+                ?: run {
+                    // fragment not yet attached — post it
+                    binding.fragmentContainer.post {
+                        (supportFragmentManager.findFragmentByTag("home") as? HomeFragment)
+                            ?.activateSafetyMode(minutes)
+                    }
+                }
+            intent.removeExtra("activate_timer")
+        }
+        if (intent.getBooleanExtra("stop_safety", false)) {
+            switchTab(0)
+            (supportFragmentManager.findFragmentByTag("home") as? HomeFragment)?.forceDeactivate()
+            intent.removeExtra("stop_safety")
         }
     }
 
     fun switchTab(index: Int) {
-        currentTabIndex = index
-        val fragment: Fragment = when (index) {
-            0 -> getOrCreateFragment("home") { HomeFragment() }
-            1 -> getOrCreateFragment("timer") { TimerFragment() }
-            2 -> getOrCreateFragment("people") { PeopleFragment() }
-            3 -> getOrCreateFragment("profile") { ProfileFragment() }
-            4 -> getOrCreateFragment("settings") { SettingsFragment() }
-            else -> HomeFragment()
+        val (tag, maker): Pair<String, () -> Fragment> = when (index) {
+            0    -> "home"     to { HomeFragment() }
+            1    -> "people"   to { PeopleFragment() }
+            2    -> "profile"  to { ProfileFragment() }
+            3    -> "settings" to { SettingsFragment() }
+            else -> "home"     to { HomeFragment() }
         }
-
+        val frag = supportFragmentManager.findFragmentByTag(tag) ?: maker()
         supportFragmentManager.beginTransaction()
-            .replace(binding.fragmentContainer.id, fragment)
+            .replace(binding.fragmentContainer.id, frag, tag)
             .commit()
-
         updateNavColors(index)
     }
 
-    private fun getOrCreateFragment(tag: String, creator: () -> Fragment): Fragment {
-        return supportFragmentManager.findFragmentByTag(tag) ?: creator().also {
-            // just return new, it'll be added via replace
-        }
-    }
-
-    private fun getFragment(index: Int): Fragment? {
-        val tag = when (index) { 0 -> "home"; 1 -> "timer"; 2 -> "people"; 3 -> "profile"; 4 -> "settings"; else -> "" }
-        return supportFragmentManager.findFragmentByTag(tag)
-    }
-
     private fun updateNavColors(active: Int) {
-        // Reset all to grey
         binding.navHomeIcon.setTextColor(GREY);    binding.navHomeLabel.setTextColor(GREY)
-        binding.navTimerIcon.setTextColor(GREY);   binding.navTimerLabel.setTextColor(GREY)
         binding.navPeopleIcon.setTextColor(GREY);  binding.navPeopleLabel.setTextColor(GREY)
         binding.navProfileIcon.setTextColor(GREY); binding.navProfileLabel.setTextColor(GREY)
         binding.navSettingsIcon.setTextColor(GREY);binding.navSettingsLabel.setTextColor(GREY)
 
-        // Highlight active tab
         when (active) {
             0 -> { binding.navHomeIcon.setTextColor(PURPLE);    binding.navHomeLabel.setTextColor(PURPLE) }
-            1 -> { binding.navTimerIcon.setTextColor(PURPLE);   binding.navTimerLabel.setTextColor(PURPLE) }
-            2 -> { binding.navPeopleIcon.setTextColor(PURPLE);  binding.navPeopleLabel.setTextColor(PURPLE) }
-            3 -> { binding.navProfileIcon.setTextColor(PURPLE); binding.navProfileLabel.setTextColor(PURPLE) }
-            4 -> { binding.navSettingsIcon.setTextColor(PURPLE);binding.navSettingsLabel.setTextColor(PURPLE) }
+            1 -> { binding.navPeopleIcon.setTextColor(PURPLE);  binding.navPeopleLabel.setTextColor(PURPLE) }
+            2 -> { binding.navProfileIcon.setTextColor(PURPLE); binding.navProfileLabel.setTextColor(PURPLE) }
+            3 -> { binding.navSettingsIcon.setTextColor(PURPLE);binding.navSettingsLabel.setTextColor(PURPLE) }
         }
     }
 

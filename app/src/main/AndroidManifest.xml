@@ -52,7 +52,5 @@
             android:exported="false"
             android:showOnLockScreen="true"/>
 
-        <activity android:name=".ui.main.EditPasswordActivity" android:exported="false"/>
-
-    </application>
+       </application>
 </manifest>

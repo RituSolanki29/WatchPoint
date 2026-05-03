@@ -19,7 +19,9 @@ class SettingsFragment : Fragment() {
     private val binding get() = _binding!!
     private lateinit var prefs: SharedPreferences
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentSettingsBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -32,7 +34,7 @@ class SettingsFragment : Fragment() {
             Toast.makeText(requireContext(), "General settings coming soon", Toast.LENGTH_SHORT).show()
         }
         binding.rowSecuritySettings.setOnClickListener {
-            startActivity(Intent(requireContext(), EditPasswordActivity::class.java))
+            Toast.makeText(requireContext(), "Security settings coming soon", Toast.LENGTH_SHORT).show()
         }
         binding.rowNotifSettings.setOnClickListener {
             Toast.makeText(requireContext(), "Notification settings coming soon", Toast.LENGTH_SHORT).show()
@@ -43,7 +45,11 @@ class SettingsFragment : Fragment() {
         binding.rowAbout.setOnClickListener {
             AlertDialog.Builder(requireContext())
                 .setTitle("About WatchPoint")
-                .setMessage("WatchPoint v1.0\n\nSmart Security. Real-time Protection.\n\nWatchPoint keeps you and your loved ones safe by monitoring your surroundings and alerting your emergency contacts when you need help.")
+                .setMessage(
+                    "WatchPoint v1.0\n\nSmart Security. Real-time Protection.\n\n" +
+                            "WatchPoint keeps you and your loved ones safe by monitoring " +
+                            "your surroundings and alerting your emergency contacts when you need help."
+                )
                 .setPositiveButton("OK", null)
                 .show()
         }
