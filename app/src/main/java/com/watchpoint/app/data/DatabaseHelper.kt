@@ -209,4 +209,15 @@ class DatabaseHelper(context: Context) :
         c.close()
         return count
     }
+
+    fun deleteAccount(username: String) {
+        val db = writableDatabase
+
+        db.delete("users", "username=?", arrayOf(username))
+        db.delete("profiles", "username=?", arrayOf(username))
+        db.delete("contacts", "username=?", arrayOf(username))
+        db.delete("patterns", "username=?", arrayOf(username))
+
+        db.close()
+    }
 }

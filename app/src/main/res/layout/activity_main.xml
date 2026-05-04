@@ -14,7 +14,7 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@id/bottomNavBg" />
 
-    <!-- Bottom Nav Background -->
+    <!-- Bottom Navigation Bar -->
     <LinearLayout
         android:id="@+id/bottomNavBg"
         android:layout_width="match_parent"
@@ -23,9 +23,7 @@
         android:orientation="horizontal"
         android:gravity="center_vertical"
         android:elevation="12dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        app:layout_constraintBottom_toBottomOf="parent">
 
         <!-- Home -->
         <LinearLayout
@@ -37,82 +35,20 @@
             android:gravity="center"
             android:clickable="true"
             android:focusable="true">
+
             <TextView
-                android:id="@+id/navHomeIcon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="⌂"
-                android:textColor="#6C3CE1"
-                android:textSize="22sp" />
+                android:textSize="22sp"
+                android:textColor="#6C3CE1"/>
+
             <TextView
-                android:id="@+id/navHomeLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Home"
-                android:textColor="#6C3CE1"
                 android:textSize="10sp"
-                android:textStyle="bold"
-                android:layout_marginTop="2dp" />
-        </LinearLayout>
-
-        <!-- Timer -->
-        <LinearLayout
-            android:id="@+id/navTimer"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true">
-            <TextView
-                android:id="@+id/navTimerIcon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="⏱"
-                android:textColor="#94A3B8"
-                android:textSize="20sp" />
-            <TextView
-                android:id="@+id/navTimerLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Timer"
-                android:textColor="#94A3B8"
-                android:textSize="10sp"
-                android:layout_marginTop="2dp" />
-        </LinearLayout>
-
-        <!-- Center SOS placeholder space -->
-        <View
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1" />
-
-        <!-- People -->
-        <LinearLayout
-            android:id="@+id/navPeople"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:gravity="center"
-            android:clickable="true"
-            android:focusable="true">
-            <TextView
-                android:id="@+id/navPeopleIcon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="👥"
-                android:textColor="#94A3B8"
-                android:textSize="20sp" />
-            <TextView
-                android:id="@+id/navPeopleLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="People"
-                android:textColor="#94A3B8"
-                android:textSize="10sp"
-                android:layout_marginTop="2dp" />
+                android:textColor="#6C3CE1"/>
         </LinearLayout>
 
         <!-- Profile -->
@@ -125,21 +61,52 @@
             android:gravity="center"
             android:clickable="true"
             android:focusable="true">
+
             <TextView
-                android:id="@+id/navProfileIcon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="◯"
-                android:textColor="#94A3B8"
-                android:textSize="20sp" />
+                android:textSize="20sp"
+                android:textColor="#94A3B8"/>
+
             <TextView
-                android:id="@+id/navProfileLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Profile"
-                android:textColor="#94A3B8"
                 android:textSize="10sp"
-                android:layout_marginTop="2dp" />
+                android:textColor="#94A3B8"/>
+        </LinearLayout>
+
+        <!-- Space for SOS -->
+        <Space
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.2"/>
+
+        <!-- People -->
+        <LinearLayout
+            android:id="@+id/navPeople"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:gravity="center"
+            android:clickable="true"
+            android:focusable="true">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="👥"
+                android:textSize="20sp"
+                android:textColor="#94A3B8"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="People"
+                android:textSize="10sp"
+                android:textColor="#94A3B8"/>
         </LinearLayout>
 
         <!-- Settings -->
@@ -152,26 +119,25 @@
             android:gravity="center"
             android:clickable="true"
             android:focusable="true">
+
             <TextView
-                android:id="@+id/navSettingsIcon"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="⚙"
-                android:textColor="#94A3B8"
-                android:textSize="20sp" />
+                android:textSize="20sp"
+                android:textColor="#94A3B8"/>
+
             <TextView
-                android:id="@+id/navSettingsLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Settings"
-                android:textColor="#94A3B8"
                 android:textSize="10sp"
-                android:layout_marginTop="2dp" />
+                android:textColor="#94A3B8"/>
         </LinearLayout>
 
     </LinearLayout>
 
-    <!-- Center SOS FAB — floats above nav bar -->
+    <!-- SOS Button -->
     <FrameLayout
         android:id="@+id/btnSOS"
         android:layout_width="62dp"
@@ -180,10 +146,11 @@
         android:clickable="true"
         android:focusable="true"
         android:elevation="20dp"
-        android:layout_marginBottom="20dp"
+        android:layout_marginBottom="28dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="match_parent"

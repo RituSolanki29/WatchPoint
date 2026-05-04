@@ -72,14 +72,20 @@ class HomeActivity : AppCompatActivity() {
     }
 
     fun switchTab(index: Int) {
-        val (tag, maker): Pair<String, () -> Fragment> = when (index) {
-            0    -> "home"     to { HomeFragment() }
-            1    -> "people"   to { PeopleFragment() }
-            2    -> "profile"  to { ProfileFragment() }
-            3    -> "settings" to { SettingsFragment() }
-            else -> "home"     to { HomeFragment() }
+        val tag = when (index) {
+            0    -> "home"
+            1    -> "people"
+            2    -> "profile"
+            3    -> "settings"
+            else -> "home"
         }
-        val frag = supportFragmentManager.findFragmentByTag(tag) ?: maker()
+        val frag: Fragment = supportFragmentManager.findFragmentByTag(tag) ?: when (index) {
+            0    -> HomeFragment()
+            1    -> PeopleFragment()
+            2    -> ProfileFragment()
+            3    -> SettingsFragment()
+            else -> HomeFragment()
+        }
         supportFragmentManager.beginTransaction()
             .replace(binding.fragmentContainer.id, frag, tag)
             .commit()
