@@ -7,14 +7,12 @@ import android.os.CountDownTimer
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.watchpoint.app.data.DatabaseHelper
 import com.watchpoint.app.databinding.FragmentHomeBinding
+import com.watchpoint.app.ui.auth.LoginActivity
 
 class HomeFragment : Fragment() {
 
@@ -30,7 +28,9 @@ class HomeFragment : Fragment() {
     private var intervalMinutes = 15
     private var totalMs = 0L
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+    ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -45,13 +45,16 @@ class HomeFragment : Fragment() {
             if (isSafetyModeActive) promptDeactivate() else startPatternSetupFlow()
         }
         binding.cardPeople.setOnClickListener {
-            (activity as? HomeActivity)?.switchTab(1)
+            (activity as? HomeActivity)?.switchTab(2) // People is index 2 now
         }
         binding.cardAlerts.setOnClickListener {
             Toast.makeText(requireContext(), "No new alerts", Toast.LENGTH_SHORT).show()
         }
+        binding.cardDevices.setOnClickListener {
+            showIntervalPicker()
+        }
         binding.btnLogout.setOnClickListener { confirmLogout() }
-        binding.cardDevices.setOnClickListener { showIntervalPicker() }
+
         refreshUI()
     }
 
@@ -69,31 +72,17 @@ class HomeFragment : Fragment() {
         binding.tvContactCount.text = "$contactCount Contacts"
     }
 
-    // ─── STEP 1: Tap "Activate" → pick interval → pattern setup ─────────────
+    // ─── Activate → TimerSetupBottomSheet → PatternSetup ─────────────────────
 
     private fun startPatternSetupFlow() {
-        showIntervalPickerThenPattern()
-    }
-
-    private fun showIntervalPickerThenPattern() {
-        val options = arrayOf("5 minutes", "15 minutes", "30 minutes", "60 minutes")
-        val values  = intArrayOf(5, 15, 30, 60)
-        var selected = 1 // default 15 min
-
-        AlertDialog.Builder(requireContext())
-            .setTitle("Set Safety Interval")
-            .setSingleChoiceItems(options, selected) { _, which -> selected = which }
-            .setPositiveButton("Next") { _, _ ->
-                intervalMinutes = values[selected]
-                // Clear any old pattern so setup always runs
-                db.savePattern(currentUsername, "")
-                startActivity(Intent(requireContext(), PatternSetupActivity::class.java).apply {
-                    putExtra("interval_minutes", intervalMinutes)
-                    putExtra("username", currentUsername)
-                })
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        TimerSetupBottomSheet { minutes ->
+            intervalMinutes = minutes
+            db.savePattern(currentUsername, "") // clear old pattern so setup always runs fresh
+            startActivity(Intent(requireContext(), PatternSetupActivity::class.java).apply {
+                putExtra("interval_minutes", intervalMinutes)
+                putExtra("username", currentUsername)
+            })
+        }.show(parentFragmentManager, "TimerSetup")
     }
 
     private fun showIntervalPicker() {
@@ -101,19 +90,10 @@ class HomeFragment : Fragment() {
             Toast.makeText(requireContext(), "Deactivate safety mode first to change interval", Toast.LENGTH_SHORT).show()
             return
         }
-        val options = arrayOf("5 minutes", "15 minutes", "30 minutes", "60 minutes")
-        val values  = intArrayOf(5, 15, 30, 60)
-        var selected = values.indexOf(intervalMinutes).takeIf { it >= 0 } ?: 1
-
-        AlertDialog.Builder(requireContext())
-            .setTitle("Check-in Interval")
-            .setSingleChoiceItems(options, selected) { _, which -> selected = which }
-            .setPositiveButton("Set") { _, _ ->
-                intervalMinutes = values[selected]
-                binding.tvIntervalStat.text = "$intervalMinutes min"
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        TimerSetupBottomSheet { minutes ->
+            intervalMinutes = minutes
+            binding.tvIntervalStat.text = "$minutes min"
+        }.show(parentFragmentManager, "IntervalPicker")
     }
 
     // ─── Called by HomeActivity after PatternSetupActivity returns ────────────
@@ -199,11 +179,6 @@ class HomeFragment : Fragment() {
         })
     }
 
-    private fun IntArray.indexOf(value: Int): Int {
-        forEachIndexed { i, v -> if (v == value) return i }
-        return -1
-    }
-
     private fun confirmLogout() {
         AlertDialog.Builder(requireContext())
             .setTitle("Log Out")
@@ -214,8 +189,8 @@ class HomeFragment : Fragment() {
                     .remove("logged_in_username")
                     .apply()
                 countDownTimer?.cancel()
-                startActivity(android.content.Intent(requireContext(), com.watchpoint.app.ui.auth.LoginActivity::class.java).apply {
-                    flags = android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
+                startActivity(Intent(requireContext(), LoginActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 })
             }
             .setNegativeButton("Cancel", null)
