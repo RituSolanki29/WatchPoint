@@ -1,38 +1,66 @@
 package com.watchpoint.app.ui.main
 
-import android.app.AlertDialog
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.SharedPreferences
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.os.Bundle
-import android.text.Editable
-import android.text.TextWatcher
+import android.text.InputType
+import android.util.Base64
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
-import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
-import com.watchpoint.app.R
 import com.watchpoint.app.data.DatabaseHelper
-import com.watchpoint.app.databinding.FragmentPeopleBinding
+import com.watchpoint.app.databinding.FragmentProfileBinding
+import com.watchpoint.app.ui.auth.LoginActivity
+import java.io.ByteArrayOutputStream
 
-class PeopleFragment : Fragment() {
+class ProfileFragment : Fragment() {
 
-    private var _binding: FragmentPeopleBinding? = null
+    private var _binding: FragmentProfileBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var prefs: SharedPreferences
     private lateinit var db: DatabaseHelper
     private lateinit var currentUsername: String
-    private var allContacts = listOf<DatabaseHelper.Contact>()
+
+    private val cameraLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            (result.data?.extras?.get("data") as? Bitmap)?.let {
+                binding.ivProfilePhoto.setImageBitmap(it)
+                savePhotoToDB(it)
+            }
+        }
+    }
+
+    private val galleryLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            result.data?.data?.let { uri ->
+                val bmp = BitmapFactory.decodeStream(
+                    requireContext().contentResolver.openInputStream(uri)
+                )
+                binding.ivProfilePhoto.setImageBitmap(bmp)
+                savePhotoToDB(bmp)
+            }
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentPeopleBinding.inflate(inflater, container, false)
+        _binding = FragmentProfileBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -42,206 +70,101 @@ class PeopleFragment : Fragment() {
         db = DatabaseHelper(requireContext())
         currentUsername = prefs.getString("logged_in_username", "") ?: ""
 
-        binding.btnAddContact.setOnClickListener { showAddContactDialog() }
-        binding.btnAddFirstContact.setOnClickListener { showAddContactDialog() }
+        loadProfile()
 
-        binding.etSearch.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) { filterContacts(s.toString()) }
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-        })
-
-        loadContacts()
+        binding.ivProfile.setOnClickListener { showPhotoOptions() }
+        binding.rowPersonalInfo.setOnClickListener { showEditProfileDialog() }
+        binding.rowSecurity.setOnClickListener {
+            Toast.makeText(requireContext(), "Security settings coming soon", Toast.LENGTH_SHORT).show()
+        }
+        binding.rowNotifications.setOnClickListener {
+            Toast.makeText(requireContext(), "Notification settings coming soon", Toast.LENGTH_SHORT).show()
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        if (::db.isInitialized) loadContacts()
+        if (::db.isInitialized) loadProfile()
     }
 
-    private fun loadContacts() {
-        allContacts = db.getContacts(currentUsername)
-        renderContacts(allContacts)
-    }
-
-    private fun filterContacts(query: String) {
-        val filtered = if (query.isBlank()) allContacts
-        else allContacts.filter {
-            it.name.contains(query, ignoreCase = true) || it.phone.contains(query)
-        }
-        renderContacts(filtered)
-    }
-
-    private fun renderContacts(contacts: List<DatabaseHelper.Contact>) {
+    private fun loadProfile() {
         if (!isAdded || _binding == null) return
-        binding.contactsContainer.removeAllViews()
+        val profile = db.getProfile(currentUsername)
+        binding.tvProfileName.text = if (profile.name.isNotBlank()) profile.name else "Your Name"
+        binding.tvProfileUsername.text = currentUsername
 
-        if (contacts.isEmpty()) {
-            binding.emptyState.visibility = View.VISIBLE
-            return
-        }
-
-        binding.emptyState.visibility = View.GONE
-
-        contacts.forEachIndexed { index, contact ->
-            // Build the row programmatically to avoid inflate+findViewById issues
-            val rowContainer = LinearLayout(requireContext()).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
+        profile.photo?.let {
+            try {
+                val bytes = Base64.decode(it, Base64.DEFAULT)
+                binding.ivProfilePhoto.setImageBitmap(
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                 )
-            }
-
-            val row = LinearLayout(requireContext()).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = android.view.Gravity.CENTER_VERTICAL
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    dpToPx(62)
-                )
-                setPadding(dpToPx(16), 0, dpToPx(16), 0)
-                isClickable = true
-                isFocusable = true
-                setBackgroundResource(android.R.attr.selectableItemBackground.let {
-                    val ta = requireContext().obtainStyledAttributes(intArrayOf(it))
-                    val resId = ta.getResourceId(0, 0)
-                    ta.recycle()
-                    resId
-                })
-            }
-
-            // Avatar circle with initial
-            val avatarBg = FrameLayout(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(dpToPx(42), dpToPx(42)).also {
-                    it.marginEnd = dpToPx(14)
-                }
-                setBackgroundResource(R.drawable.bg_avatar_large)
-            }
-            val tvInitial = TextView(requireContext()).apply {
-                layoutParams = FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.MATCH_PARENT,
-                    FrameLayout.LayoutParams.MATCH_PARENT
-                )
-                gravity = android.view.Gravity.CENTER
-                text = contact.name.firstOrNull()?.uppercase() ?: "?"
-                setTextColor(0xFF6C3CE1.toInt())
-                textSize = 16f
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-            }
-            avatarBg.addView(tvInitial)
-            row.addView(avatarBg)
-
-            // Name + phone column
-            val textCol = LinearLayout(requireContext()).apply {
-                orientation = LinearLayout.VERTICAL
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            }
-            val tvName = TextView(requireContext()).apply {
-                text = contact.name
-                setTextColor(0xFF1A1A2E.toInt())
-                textSize = 14f
-                typeface = android.graphics.Typeface.DEFAULT_BOLD
-            }
-            val tvPhone = TextView(requireContext()).apply {
-                text = contact.phone
-                setTextColor(0xFF94A3B8.toInt())
-                textSize = 12f
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).also { it.topMargin = dpToPx(2) }
-            }
-            textCol.addView(tvName)
-            textCol.addView(tvPhone)
-            row.addView(textCol)
-
-            // Chevron
-            val tvChevron = TextView(requireContext()).apply {
-                text = "›"
-                setTextColor(0xFF94A3B8.toInt())
-                textSize = 20f
-            }
-            row.addView(tvChevron)
-
-            // Long press to delete
-            row.setOnLongClickListener {
-                showDeleteDialog(contact, index)
-                true
-            }
-
-            rowContainer.addView(row)
-
-            // Divider
-            val divider = View(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, 1
-                ).also { it.marginStart = dpToPx(72) }
-                setBackgroundColor(0xFFF0F0F0.toInt())
-            }
-            rowContainer.addView(divider)
-
-            binding.contactsContainer.addView(rowContainer)
+            } catch (_: Exception) {}
         }
     }
 
-    private fun showAddContactDialog() {
+    private fun showEditProfileDialog() {
+        val profile = db.getProfile(currentUsername)
         val layout = LinearLayout(requireContext()).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dpToPx(24), dpToPx(16), dpToPx(24), dpToPx(8))
+            setPadding(64, 32, 64, 16)
         }
         val etName = EditText(requireContext()).apply {
             hint = "Full Name"
-            inputType = android.text.InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+            inputType = InputType.TYPE_TEXT_VARIATION_PERSON_NAME
+            setText(profile.name)
         }
         val etPhone = EditText(requireContext()).apply {
             hint = "Phone Number"
-            inputType = android.text.InputType.TYPE_CLASS_PHONE
+            inputType = InputType.TYPE_CLASS_PHONE
+            setText(profile.phone)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).also { it.topMargin = dpToPx(12) }
+            ).also { it.topMargin = 24 }
         }
         layout.addView(etName)
         layout.addView(etPhone)
 
         AlertDialog.Builder(requireContext())
-            .setTitle("Add Emergency Contact")
+            .setTitle("Personal Information")
             .setView(layout)
-            .setPositiveButton("Add") { _, _ ->
-                val name = etName.text.toString().trim()
-                val phone = etPhone.text.toString().trim()
-                if (name.isEmpty() || phone.isEmpty()) {
-                    Toast.makeText(requireContext(), "Please fill all fields", Toast.LENGTH_SHORT).show()
-                } else {
-                    val updated = allContacts.toMutableList()
-                    updated.add(DatabaseHelper.Contact(name, phone))
-                    db.saveContacts(currentUsername, updated)
-                    loadContacts()
-                    Toast.makeText(requireContext(), "$name added!", Toast.LENGTH_SHORT).show()
-                }
+            .setPositiveButton("Save") { _, _ ->
+                db.saveProfile(
+                    currentUsername,
+                    etName.text.toString().trim(),
+                    etPhone.text.toString().trim(),
+                    profile.address
+                )
+                loadProfile()
+                Toast.makeText(requireContext(), "Profile updated!", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("Cancel", null)
             .show()
     }
 
-    private fun showDeleteDialog(contact: DatabaseHelper.Contact, index: Int) {
+    private fun showPhotoOptions() {
         AlertDialog.Builder(requireContext())
-            .setTitle("Remove Contact")
-            .setMessage("Remove ${contact.name} from emergency contacts?")
-            .setPositiveButton("Remove") { _, _ ->
-                val updated = allContacts.toMutableList()
-                updated.removeAt(index)
-                db.saveContacts(currentUsername, updated)
-                loadContacts()
-                Toast.makeText(requireContext(), "${contact.name} removed", Toast.LENGTH_SHORT).show()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+            .setTitle("Change Photo")
+            .setItems(arrayOf("Take Photo", "Choose from Gallery")) { _, which ->
+                if (which == 0) {
+                    cameraLauncher.launch(
+                        Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+                    )
+                } else {
+                    galleryLauncher.launch(
+                        Intent(Intent.ACTION_PICK,
+                            android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+                    )
+                }
+            }.show()
     }
 
-    private fun dpToPx(dp: Int): Int =
-        (dp * resources.displayMetrics.density).toInt()
+    private fun savePhotoToDB(bitmap: Bitmap) {
+        val out = ByteArrayOutputStream()
+        bitmap.compress(Bitmap.CompressFormat.JPEG, 70, out)
+        db.savePhoto(currentUsername, Base64.encodeToString(out.toByteArray(), Base64.DEFAULT))
+    }
 
     override fun onDestroyView() {
         super.onDestroyView()

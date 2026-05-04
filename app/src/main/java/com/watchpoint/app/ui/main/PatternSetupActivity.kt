@@ -8,17 +8,6 @@ import androidx.appcompat.app.AppCompatActivity
 import com.watchpoint.app.R
 import com.watchpoint.app.data.DatabaseHelper
 
-/**
- * Full-screen activity shown once when the user starts a timer and has NO saved pattern.
- * Step 1: Draw pattern (create)
- * Step 2: Confirm pattern (verify same)
- * On success → saves pattern and launches HomeActivity with timer running.
- * The pattern is ONLY valid while the timer is running; HomeActivity clears it on deactivate.
- *
- * Extras expected:
- *   "interval_minutes" (Int)
- *   "username" (String)
- */
 class PatternSetupActivity : AppCompatActivity() {
 
     private lateinit var db: DatabaseHelper
@@ -40,8 +29,8 @@ class PatternSetupActivity : AppCompatActivity() {
         db = DatabaseHelper(this)
         intervalMinutes = intent.getIntExtra("interval_minutes", 15)
         currentUsername = intent.getStringExtra("username") ?: run {
-            val prefs = getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
-            prefs.getString("logged_in_username", "") ?: ""
+            getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
+                .getString("logged_in_username", "") ?: ""
         }
 
         patternView = findViewById(R.id.patternLockView)
@@ -51,17 +40,23 @@ class PatternSetupActivity : AppCompatActivity() {
         stepDot1    = findViewById(R.id.stepDot1)
         stepDot2    = findViewById(R.id.stepDot2)
 
+        // Match light theme — purple dots on white card
+        patternView.setColors(
+            dotNormal  = 0xFFD1C4E9.toInt(),
+            dotSelected= 0xFF6C3CE1.toInt(),
+            dotError   = 0xFFEF4444.toInt(),
+            lineColor  = 0xFF6C3CE1.toInt()
+        )
+
         applyStep(1)
 
         patternView.onPatternComplete = { pattern ->
             val patStr = pattern.joinToString(",")
             if (firstPattern == null) {
-                // Step 1: record drawn pattern
                 firstPattern = patStr
                 applyStep(2)
                 patternView.reset()
             } else {
-                // Step 2: confirm
                 if (patStr == firstPattern) {
                     db.savePattern(currentUsername, patStr)
                     startHomeWithTimer()
@@ -74,12 +69,15 @@ class PatternSetupActivity : AppCompatActivity() {
             }
         }
 
-        // Clear button
         findViewById<android.view.View>(R.id.btnPatternClear).setOnClickListener {
             firstPattern = null
             applyStep(1)
             tvHint.text = ""
             patternView.reset()
+        }
+
+        findViewById<android.view.View>(R.id.btnPatternCancel).setOnClickListener {
+            finish()
         }
     }
 

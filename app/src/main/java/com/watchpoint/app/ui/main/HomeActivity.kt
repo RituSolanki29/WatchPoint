@@ -21,6 +21,14 @@ class HomeActivity : AppCompatActivity() {
     private val PURPLE = 0xFF6C3CE1.toInt()
     private val GREY   = 0xFF94A3B8.toInt()
 
+    // All fragments kept alive — never replaced, only shown/hidden
+    private val homeFragment     = HomeFragment()
+    private val peopleFragment   = PeopleFragment()
+    private val profileFragment  = ProfileFragment()
+    private val settingsFragment = SettingsFragment()
+
+    private var activeIndex = 0
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityHomeBinding.inflate(layoutInflater)
@@ -30,9 +38,20 @@ class HomeActivity : AppCompatActivity() {
         db = DatabaseHelper(this)
         currentUsername = prefs.getString("logged_in_username", "") ?: ""
 
-        if (currentUsername.isEmpty()) { logout(); return }
+        if (currentUsername.isEmpty()) { doLogout(); return }
 
-        switchTab(0)
+        // Add all fragments once — hidden by default, home visible
+        supportFragmentManager.beginTransaction().apply {
+            add(binding.fragmentContainer.id, homeFragment,     "home")
+            add(binding.fragmentContainer.id, peopleFragment,   "people")
+            add(binding.fragmentContainer.id, profileFragment,  "profile")
+            add(binding.fragmentContainer.id, settingsFragment, "settings")
+            hide(peopleFragment)
+            hide(profileFragment)
+            hide(settingsFragment)
+        }.commitNow()
+
+        updateNavColors(0)
 
         binding.navHome.setOnClickListener     { switchTab(0) }
         binding.navPeople.setOnClickListener   { switchTab(1) }
@@ -53,41 +72,38 @@ class HomeActivity : AppCompatActivity() {
         if (intent.getBooleanExtra("activate_timer", false)) {
             val minutes = intent.getIntExtra("interval_minutes", 15)
             switchTab(0)
-            val frag = supportFragmentManager.findFragmentByTag("home") as? HomeFragment
-            frag?.activateSafetyMode(minutes)
-                ?: run {
-                    // fragment not yet attached — post it
-                    binding.fragmentContainer.post {
-                        (supportFragmentManager.findFragmentByTag("home") as? HomeFragment)
-                            ?.activateSafetyMode(minutes)
-                    }
-                }
+            binding.fragmentContainer.post {
+                homeFragment.activateSafetyMode(minutes)
+            }
             intent.removeExtra("activate_timer")
         }
         if (intent.getBooleanExtra("stop_safety", false)) {
             switchTab(0)
-            (supportFragmentManager.findFragmentByTag("home") as? HomeFragment)?.forceDeactivate()
+            homeFragment.forceDeactivate()
             intent.removeExtra("stop_safety")
         }
     }
 
     fun switchTab(index: Int) {
-        val tag = when (index) {
-            0    -> "home"
-            1    -> "people"
-            2    -> "profile"
-            3    -> "settings"
-            else -> "home"
+        val target: Fragment = when (index) {
+            0 -> homeFragment
+            1 -> peopleFragment
+            2 -> profileFragment
+            3 -> settingsFragment
+            else -> homeFragment
         }
-        val frag: Fragment = supportFragmentManager.findFragmentByTag(tag) ?: when (index) {
-            0    -> HomeFragment()
-            1    -> PeopleFragment()
-            2    -> ProfileFragment()
-            3    -> SettingsFragment()
-            else -> HomeFragment()
+        val current: Fragment = when (activeIndex) {
+            0 -> homeFragment
+            1 -> peopleFragment
+            2 -> profileFragment
+            3 -> settingsFragment
+            else -> homeFragment
         }
+        if (index == activeIndex) return
+        activeIndex = index
         supportFragmentManager.beginTransaction()
-            .replace(binding.fragmentContainer.id, frag, tag)
+            .hide(current)
+            .show(target)
             .commit()
         updateNavColors(index)
     }
@@ -97,7 +113,6 @@ class HomeActivity : AppCompatActivity() {
         binding.navPeopleIcon.setTextColor(GREY);  binding.navPeopleLabel.setTextColor(GREY)
         binding.navProfileIcon.setTextColor(GREY); binding.navProfileLabel.setTextColor(GREY)
         binding.navSettingsIcon.setTextColor(GREY);binding.navSettingsLabel.setTextColor(GREY)
-
         when (active) {
             0 -> { binding.navHomeIcon.setTextColor(PURPLE);    binding.navHomeLabel.setTextColor(PURPLE) }
             1 -> { binding.navPeopleIcon.setTextColor(PURPLE);  binding.navPeopleLabel.setTextColor(PURPLE) }
@@ -117,11 +132,47 @@ class HomeActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun logout() {
-        prefs.edit().putBoolean("is_logged_in", false).remove("logged_in_username").apply()
+    // Called from HomeFragment and ProfileFragment logout buttons
+    fun requestLogout() {
+        if (homeFragment.isSafetyActive()) {
+            AlertDialog.Builder(this)
+                .setTitle("Safety Mode is Active")
+                .setMessage("The safety timer is running. Stop it and sign out?")
+                .setPositiveButton("Stop & Sign Out") { _, _ ->
+                    homeFragment.forceDeactivate()
+                    doLogout()
+                }
+                .setNegativeButton("Keep Running", null)
+                .show()
+        } else {
+            AlertDialog.Builder(this)
+                .setTitle("Sign Out")
+                .setMessage("Are you sure you want to sign out?")
+                .setPositiveButton("Sign Out") { _, _ -> doLogout() }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+    }
+
+    fun doLogout() {
+        prefs.edit()
+            .putBoolean("is_logged_in", false)
+            .remove("logged_in_username")
+            .remove("safety_active")
+            .remove("safety_minutes")
+            .remove("safety_end_ms")
+            .apply()
         startActivity(Intent(this, LoginActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         })
         finish()
+    }
+
+    override fun onBackPressed() {
+        if (activeIndex != 0) {
+            switchTab(0)
+        } else {
+            super.onBackPressed()
+        }
     }
 }

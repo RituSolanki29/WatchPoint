@@ -4,6 +4,7 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.os.SystemClock
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,7 +13,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.watchpoint.app.data.DatabaseHelper
 import com.watchpoint.app.databinding.FragmentHomeBinding
-import com.watchpoint.app.ui.auth.LoginActivity
 
 class HomeFragment : Fragment() {
 
@@ -27,6 +27,13 @@ class HomeFragment : Fragment() {
     private var isSafetyModeActive = false
     private var intervalMinutes = 15
     private var totalMs = 0L
+
+    // ─── Keys used to persist timer across tab switches ───────────────────────
+    companion object {
+        private const val KEY_ACTIVE       = "safety_active"
+        private const val KEY_MINUTES      = "safety_minutes"
+        private const val KEY_END_MS       = "safety_end_ms"   // SystemClock.elapsedRealtime() + remaining
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
@@ -45,7 +52,7 @@ class HomeFragment : Fragment() {
             if (isSafetyModeActive) promptDeactivate() else startPatternSetupFlow()
         }
         binding.cardPeople.setOnClickListener {
-            (activity as? HomeActivity)?.switchTab(2) // People is index 2 now
+            (activity as? HomeActivity)?.switchTab(1)
         }
         binding.cardAlerts.setOnClickListener {
             Toast.makeText(requireContext(), "No new alerts", Toast.LENGTH_SHORT).show()
@@ -53,31 +60,66 @@ class HomeFragment : Fragment() {
         binding.cardDevices.setOnClickListener {
             showIntervalPicker()
         }
-        binding.btnLogout.setOnClickListener { confirmLogout() }
+        binding.btnLogout.setOnClickListener {
+            (activity as? HomeActivity)?.requestLogout()
+        }
 
         refreshUI()
+        restoreTimerIfActive()
     }
 
     override fun onResume() {
         super.onResume()
         refreshUI()
+        // If safety was active but timer got cancelled (e.g. process restart), restore it
+        if (!isSafetyModeActive) restoreTimerIfActive()
     }
 
-    private fun refreshUI() {
-        if (!isAdded || _binding == null) return
-        val profile = db.getProfile(currentUsername)
-        val displayName = if (profile.name.isNotBlank()) profile.name else currentUsername
-        binding.tvWelcome.text = "Hello, $displayName! 👋"
-        val contactCount = db.getContactCount(currentUsername)
-        binding.tvContactCount.text = "$contactCount Contacts"
+    // ─── Persist & restore timer across tab switches ──────────────────────────
+
+    private fun saveTimerState(remainingMs: Long) {
+        val endAt = SystemClock.elapsedRealtime() + remainingMs
+        prefs.edit()
+            .putBoolean(KEY_ACTIVE, true)
+            .putInt(KEY_MINUTES, intervalMinutes)
+            .putLong(KEY_END_MS, endAt)
+            .apply()
     }
 
-    // ─── Activate → TimerSetupBottomSheet → PatternSetup ─────────────────────
+    private fun clearTimerState() {
+        prefs.edit()
+            .putBoolean(KEY_ACTIVE, false)
+            .remove(KEY_MINUTES)
+            .remove(KEY_END_MS)
+            .apply()
+    }
+
+    private fun restoreTimerIfActive() {
+        if (!prefs.getBoolean(KEY_ACTIVE, false)) return
+        val endAt = prefs.getLong(KEY_END_MS, 0L)
+        val remaining = endAt - SystemClock.elapsedRealtime()
+        if (remaining <= 0) {
+            // Timer already expired while we were away → launch checkin
+            clearTimerState()
+            launchCheckin()
+            return
+        }
+        val minutes = prefs.getInt(KEY_MINUTES, 15)
+        intervalMinutes = minutes
+        totalMs = minutes * 60 * 1000L
+        isSafetyModeActive = true
+        applyActiveUI(minutes)
+        startCountdown(remaining)
+    }
+
+    fun isSafetyActive(): Boolean = isSafetyModeActive
+
+    // ─── Flow: Activate → bottom sheet → pattern setup ───────────────────────
 
     private fun startPatternSetupFlow() {
         TimerSetupBottomSheet { minutes ->
             intervalMinutes = minutes
-            db.savePattern(currentUsername, "") // clear old pattern so setup always runs fresh
+            db.savePattern(currentUsername, "")
             startActivity(Intent(requireContext(), PatternSetupActivity::class.java).apply {
                 putExtra("interval_minutes", intervalMinutes)
                 putExtra("username", currentUsername)
@@ -103,7 +145,12 @@ class HomeFragment : Fragment() {
         isSafetyModeActive = true
         totalMs = minutes * 60 * 1000L
         intervalMinutes = minutes
+        applyActiveUI(minutes)
+        startCountdown(totalMs)
+    }
 
+    private fun applyActiveUI(minutes: Int) {
+        if (_binding == null) return
         binding.btnSafetyMode.text = "Deactivate Safety Mode"
         binding.btnSafetyMode.backgroundTintList =
             android.content.res.ColorStateList.valueOf(0xFFEF4444.toInt())
@@ -114,12 +161,9 @@ class HomeFragment : Fragment() {
         binding.tvSafetyLabel.setTextColor(0xFF6C3CE1.toInt())
         binding.tvIntervalStat.text = "$minutes min"
         binding.countdownRing.isActive = true
-        startCountdown(totalMs)
     }
 
-    fun forceDeactivate() {
-        deactivateSafetyMode()
-    }
+    fun forceDeactivate() = deactivateSafetyMode()
 
     private fun promptDeactivate() {
         AlertDialog.Builder(requireContext())
@@ -131,9 +175,10 @@ class HomeFragment : Fragment() {
     }
 
     private fun deactivateSafetyMode() {
-        if (!isAdded || _binding == null) return
+        if (_binding == null) return
         isSafetyModeActive = false
         countDownTimer?.cancel()
+        clearTimerState()
         db.savePattern(currentUsername, "")
 
         binding.btnSafetyMode.text = "Activate Safety Mode"
@@ -155,18 +200,20 @@ class HomeFragment : Fragment() {
         countDownTimer?.cancel()
         countDownTimer = object : CountDownTimer(durationMs, 1000L) {
             override fun onTick(ms: Long) {
-                if (!isAdded || _binding == null) return
+                if (_binding == null) return
                 val m = (ms / 60000).toInt()
                 val s = ((ms % 60000) / 1000).toInt()
                 binding.tvTimer.text = "%02d:%02d".format(m, s)
                 binding.tvCheckinInfo.text = "Next check-in in %02d:%02d".format(m, s)
                 binding.countdownRing.setProgress(ms.toFloat() / totalMs)
-                binding.countdownRing.isActive = true
+                // Save remaining time every tick so we can restore it
+                saveTimerState(ms)
             }
             override fun onFinish() {
-                if (!isAdded || _binding == null) return
+                if (_binding == null) return
                 binding.countdownRing.setProgress(0f)
                 binding.countdownRing.isActive = false
+                clearTimerState()
                 if (isSafetyModeActive) launchCheckin()
             }
         }.start()
@@ -179,22 +226,13 @@ class HomeFragment : Fragment() {
         })
     }
 
-    private fun confirmLogout() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Log Out")
-            .setMessage("Are you sure you want to log out?")
-            .setPositiveButton("Log Out") { _, _ ->
-                prefs.edit()
-                    .putBoolean("is_logged_in", false)
-                    .remove("logged_in_username")
-                    .apply()
-                countDownTimer?.cancel()
-                startActivity(Intent(requireContext(), LoginActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                })
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+    private fun refreshUI() {
+        if (!isAdded || _binding == null) return
+        val profile = db.getProfile(currentUsername)
+        val displayName = if (profile.name.isNotBlank()) profile.name else currentUsername
+        binding.tvWelcome.text = "Hello, $displayName! 👋"
+        val contactCount = db.getContactCount(currentUsername)
+        binding.tvContactCount.text = "$contactCount Contacts"
     }
 
     override fun onDestroyView() {
