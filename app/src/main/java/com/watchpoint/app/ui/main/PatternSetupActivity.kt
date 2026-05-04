@@ -1,7 +1,6 @@
 package com.watchpoint.app.ui.main
 
 import android.content.Intent
-import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
@@ -39,14 +38,6 @@ class PatternSetupActivity : AppCompatActivity() {
         tvHint      = findViewById(R.id.tvPatternHint)
         stepDot1    = findViewById(R.id.stepDot1)
         stepDot2    = findViewById(R.id.stepDot2)
-
-        // Match light theme — purple dots on white card
-        patternView.setColors(
-            dotNormal  = 0xFFD1C4E9.toInt(),
-            dotSelected= 0xFF6C3CE1.toInt(),
-            dotError   = 0xFFEF4444.toInt(),
-            lineColor  = 0xFF6C3CE1.toInt()
-        )
 
         applyStep(1)
 

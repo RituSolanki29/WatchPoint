@@ -4,9 +4,9 @@ import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.Fragment
 import com.watchpoint.app.data.DatabaseHelper
 import com.watchpoint.app.databinding.ActivityHomeBinding
 import com.watchpoint.app.ui.auth.LoginActivity
@@ -18,14 +18,14 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var db: DatabaseHelper
     private lateinit var currentUsername: String
 
-    private val PURPLE = 0xFF6C3CE1.toInt()
-    private val GREY   = 0xFF94A3B8.toInt()
+    private val purple = 0xFF6C3CE1.toInt()
+    private val grey   = 0xFF94A3B8.toInt()
 
-    // All fragments kept alive — never replaced, only shown/hidden
-    private val homeFragment     = HomeFragment()
-    private val peopleFragment   = PeopleFragment()
-    private val profileFragment  = ProfileFragment()
-    private val settingsFragment = SettingsFragment()
+    // Lateinit so they are created inside onCreate, not at class init time
+    private lateinit var homeFragment:     HomeFragment
+    private lateinit var profileFragment:  ProfileFragment
+    private lateinit var peopleFragment:   PeopleFragment
+    private lateinit var settingsFragment: SettingsFragment
 
     private var activeIndex = 0
 
@@ -40,29 +40,41 @@ class HomeActivity : AppCompatActivity() {
 
         if (currentUsername.isEmpty()) { doLogout(); return }
 
+        // Instantiate fragments here, not at class level
+        homeFragment     = HomeFragment()
+        profileFragment  = ProfileFragment()
+        peopleFragment   = PeopleFragment()
+        settingsFragment = SettingsFragment()
+
         // Add all fragments once — hidden by default, home visible
         supportFragmentManager.beginTransaction().apply {
             add(binding.fragmentContainer.id, homeFragment,     "home")
-            add(binding.fragmentContainer.id, peopleFragment,   "people")
             add(binding.fragmentContainer.id, profileFragment,  "profile")
+            add(binding.fragmentContainer.id, peopleFragment,   "people")
             add(binding.fragmentContainer.id, settingsFragment, "settings")
-            hide(peopleFragment)
             hide(profileFragment)
+            hide(peopleFragment)
             hide(settingsFragment)
         }.commitNow()
 
         updateNavColors(0)
 
         binding.navHome.setOnClickListener     { switchTab(0) }
-        binding.navPeople.setOnClickListener   { switchTab(1) }
-        binding.navProfile.setOnClickListener  { switchTab(2) }
+        binding.navProfile.setOnClickListener  { switchTab(1) }
+        binding.navPeople.setOnClickListener   { switchTab(2) }
         binding.navSettings.setOnClickListener { switchTab(3) }
         binding.btnSOS.setOnClickListener      { triggerSOS() }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (activeIndex != 0) switchTab(0) else finish()
+            }
+        })
 
         handleIncomingIntents()
     }
 
-    override fun onNewIntent(intent: android.content.Intent) {
+    override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         handleIncomingIntents()
@@ -85,21 +97,9 @@ class HomeActivity : AppCompatActivity() {
     }
 
     fun switchTab(index: Int) {
-        val target: Fragment = when (index) {
-            0 -> homeFragment
-            1 -> peopleFragment
-            2 -> profileFragment
-            3 -> settingsFragment
-            else -> homeFragment
-        }
-        val current: Fragment = when (activeIndex) {
-            0 -> homeFragment
-            1 -> peopleFragment
-            2 -> profileFragment
-            3 -> settingsFragment
-            else -> homeFragment
-        }
         if (index == activeIndex) return
+        val current = fragmentAt(activeIndex)
+        val target  = fragmentAt(index)
         activeIndex = index
         supportFragmentManager.beginTransaction()
             .hide(current)
@@ -108,16 +108,25 @@ class HomeActivity : AppCompatActivity() {
         updateNavColors(index)
     }
 
+    private fun fragmentAt(index: Int) = when (index) {
+        0    -> homeFragment
+        1    -> profileFragment
+        2    -> peopleFragment
+        3    -> settingsFragment
+        else -> homeFragment
+    }
+
     private fun updateNavColors(active: Int) {
-        binding.navHomeIcon.setTextColor(GREY);    binding.navHomeLabel.setTextColor(GREY)
-        binding.navPeopleIcon.setTextColor(GREY);  binding.navPeopleLabel.setTextColor(GREY)
-        binding.navProfileIcon.setTextColor(GREY); binding.navProfileLabel.setTextColor(GREY)
-        binding.navSettingsIcon.setTextColor(GREY);binding.navSettingsLabel.setTextColor(GREY)
+        binding.navHomeIcon.setTextColor(grey);     binding.navHomeLabel.setTextColor(grey)
+        binding.navProfileIcon.setTextColor(grey);  binding.navProfileLabel.setTextColor(grey)
+        binding.navPeopleIcon.setTextColor(grey);   binding.navPeopleLabel.setTextColor(grey)
+        binding.navSettingsIcon.setTextColor(grey); binding.navSettingsLabel.setTextColor(grey)
+
         when (active) {
-            0 -> { binding.navHomeIcon.setTextColor(PURPLE);    binding.navHomeLabel.setTextColor(PURPLE) }
-            1 -> { binding.navPeopleIcon.setTextColor(PURPLE);  binding.navPeopleLabel.setTextColor(PURPLE) }
-            2 -> { binding.navProfileIcon.setTextColor(PURPLE); binding.navProfileLabel.setTextColor(PURPLE) }
-            3 -> { binding.navSettingsIcon.setTextColor(PURPLE);binding.navSettingsLabel.setTextColor(PURPLE) }
+            0 -> { binding.navHomeIcon.setTextColor(purple);     binding.navHomeLabel.setTextColor(purple) }
+            1 -> { binding.navProfileIcon.setTextColor(purple);  binding.navProfileLabel.setTextColor(purple) }
+            2 -> { binding.navPeopleIcon.setTextColor(purple);   binding.navPeopleLabel.setTextColor(purple) }
+            3 -> { binding.navSettingsIcon.setTextColor(purple); binding.navSettingsLabel.setTextColor(purple) }
         }
     }
 
@@ -132,7 +141,6 @@ class HomeActivity : AppCompatActivity() {
             .show()
     }
 
-    // Called from HomeFragment and ProfileFragment logout buttons
     fun requestLogout() {
         if (homeFragment.isSafetyActive()) {
             AlertDialog.Builder(this)
@@ -166,13 +174,5 @@ class HomeActivity : AppCompatActivity() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         })
         finish()
-    }
-
-    override fun onBackPressed() {
-        if (activeIndex != 0) {
-            switchTab(0)
-        } else {
-            super.onBackPressed()
-        }
     }
 }
