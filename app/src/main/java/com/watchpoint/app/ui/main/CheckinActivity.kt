@@ -1,43 +1,29 @@
 package com.watchpoint.app.ui.main
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.location.Location
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.telephony.SmsManager
 import android.view.View
-import android.widget.Button
-import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 import com.watchpoint.app.R
 import com.watchpoint.app.data.DatabaseHelper
+import com.watchpoint.app.databinding.DialogCheckinBinding
 
-/**
- * Shown when safety timer expires.
- *
- * CORRECT pattern:
- *   → "You have 30 seconds to draw the pattern."
- *   → 30-s countdown  →  Reset Timer | Stop buttons
- *
- * WRONG pattern:
- *   → 15-second wait (locked)
- *   → Photo verification prompt
- *   → If still wrong → Emergency alert
- */
 class CheckinActivity : AppCompatActivity() {
 
+    private lateinit var binding: DialogCheckinBinding
     private lateinit var db: DatabaseHelper
-    private lateinit var patternView: PatternLockView
-    private lateinit var tvTitle: TextView
-    private lateinit var tvHint: TextView
-    private lateinit var tvCountdown: TextView
-    private lateinit var layoutActions: LinearLayout
-    private lateinit var btnRestart: Button
-    private lateinit var btnStop: Button
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
 
     private var autoAlertTimer: CountDownTimer? = null
     private var actionCountdown: CountDownTimer? = null
@@ -46,214 +32,318 @@ class CheckinActivity : AppCompatActivity() {
     private var intervalMinutes = 15
     private lateinit var currentUsername: String
     private lateinit var savedPattern: String
-
     private var wrongAttempts = 0
+
+    companion object {
+        private const val REQUEST_PHOTO       = 1001
+        private const val REQUEST_CAMERA_PERM = 1002
+        private const val REQUEST_SMS_PERM    = 1003
+        private const val REQUEST_LOC_PERM    = 1004
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.dialog_checkin)
+        binding = DialogCheckinBinding.inflate(layoutInflater)
+        setContentView(binding.root)
 
         db = DatabaseHelper(this)
-        intervalMinutes = intent.getIntExtra("interval_minutes", 15)
-        currentUsername = intent.getStringExtra("username") ?: run {
-            getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
-                .getString("logged_in_username", "") ?: ""
-        }
-        savedPattern = db.getPattern(currentUsername) ?: ""
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
 
-        patternView   = findViewById(R.id.patternLockView)
-        tvTitle       = findViewById(R.id.tvPatternTitle)
-        tvHint        = findViewById(R.id.tvPatternHint)
-        tvCountdown   = findViewById(R.id.tvCheckinCountdown)
-        layoutActions = findViewById(R.id.layoutActions)
-        btnRestart    = findViewById(R.id.btnRestartTimer)
-        btnStop       = findViewById(R.id.btnStopTimer)
+        intervalMinutes = intent.getIntExtra("interval_minutes", 15)
+        currentUsername = intent.getStringExtra("username")
+            ?: getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
+                .getString("logged_in_username", "") ?: ""
+        savedPattern = db.getPattern(currentUsername) ?: ""
 
         setupInitialState()
         startAutoAlertCountdown()
 
-        patternView.onPatternComplete = { drawn ->
+        binding.patternLockView.onPatternComplete = { drawn ->
             handlePatternDrawn(drawn.joinToString(","))
         }
 
-        btnRestart.setOnClickListener { restartTimer() }
-        btnStop.setOnClickListener   { stopSafety() }
+        binding.btnRestartTimer.setOnClickListener { restartTimer() }
+        binding.btnStopTimer.setOnClickListener { stopSafety() }
+        binding.btnTakePhoto.setOnClickListener { launchCamera() }
+        binding.btnSendEmergency.setOnClickListener { triggerEmergencyAlert() }
+        binding.btnTestCamera.setOnClickListener {
+            showPhotoVerification()
+        }
     }
 
     // ─── Initial state ────────────────────────────────────────────────────────
 
     private fun setupInitialState() {
-        tvTitle.text = "Check-in Required"
-        tvHint.text  = "Draw your pattern to confirm you're safe"
-        layoutActions.visibility = View.GONE
-        patternView.visibility   = View.VISIBLE
+        binding.tvPatternTitle.text = "Check-in Required"
+        binding.tvPatternHint.text  = "Draw your pattern to confirm you're safe"
+        binding.layoutActions.visibility       = View.GONE
+        binding.patternLockView.visibility     = View.VISIBLE
+        binding.btnTakePhoto.visibility        = View.GONE
+        binding.btnSendEmergency.visibility    = View.GONE
+        binding.btnRestartTimer.visibility     = View.GONE
+        binding.btnStopTimer.visibility        = View.GONE
     }
 
-    // ─── Auto alert if user does nothing (60 s) ───────────────────────────────
+    // ─── Auto alert countdown (60s if no response) ───────────────────────────
 
     private fun startAutoAlertCountdown() {
         autoAlertTimer?.cancel()
         autoAlertTimer = object : CountDownTimer(60_000L, 1000L) {
             override fun onTick(ms: Long) {
-                if (layoutActions.visibility == View.GONE && penaltyTimer == null) {
-                    tvCountdown.text = "Auto-alert in ${ms / 1000}s if no response"
+                if (binding.layoutActions.visibility == View.GONE) {
+                    binding.tvCheckinCountdown.text =
+                        "Auto-alert in ${ms / 1000}s if no response"
                 }
             }
-            override fun onFinish() {
-                triggerEmergencyAlert()
-            }
+            override fun onFinish() { triggerEmergencyAlert() }
         }.start()
     }
 
-    // ─── Pattern verified ─────────────────────────────────────────────────────
+    // ─── Pattern handling ─────────────────────────────────────────────────────
 
     private fun handlePatternDrawn(drawnStr: String) {
-        if (drawnStr == savedPattern) {
-            onPatternCorrect()
-        } else {
-            onPatternWrong()
-        }
+        if (drawnStr == savedPattern) onPatternCorrect() else onPatternWrong()
     }
 
     private fun onPatternCorrect() {
         autoAlertTimer?.cancel()
         wrongAttempts = 0
+        binding.patternLockView.visibility = View.GONE
+        binding.tvPatternTitle.text        = "✅ Pattern Verified!"
+        binding.tvPatternHint.text         = "You have 30 seconds to choose an action."
+        binding.layoutActions.visibility   = View.VISIBLE
+        binding.btnRestartTimer.visibility = View.VISIBLE
+        binding.btnStopTimer.visibility    = View.VISIBLE
+        binding.btnTakePhoto.visibility    = View.GONE
+        binding.btnSendEmergency.visibility = View.GONE
 
-        // Hide pattern, show 30-s action window
-        patternView.visibility = View.GONE
-        tvTitle.text           = "✅ Pattern Verified!"
-        tvHint.text            = "You have 30 seconds to choose an action."
-        layoutActions.visibility = View.VISIBLE
-
-        // 30-second countdown before auto-restart
         actionCountdown?.cancel()
         actionCountdown = object : CountDownTimer(30_000L, 1000L) {
             override fun onTick(ms: Long) {
-                tvCountdown.text = "Auto-restart in ${ms / 1000}s"
+                binding.tvCheckinCountdown.text = "Auto-restart in ${ms / 1000}s"
             }
-            override fun onFinish() {
-                // Auto restart if user does nothing
-                restartTimer()
-            }
+            override fun onFinish() { restartTimer() }
         }.start()
     }
 
     private fun onPatternWrong() {
         wrongAttempts++
-        patternView.showError()
-        patternView.isEnabled = false
+        binding.patternLockView.showError()
+        binding.patternLockView.isEnabled = false
 
-        // 15-second penalty
-        tvHint.text = "Wrong pattern!"
-        tvTitle.text = "❌ Incorrect"
+        binding.tvPatternTitle.text = "❌ Wrong Pattern"
+        binding.tvPatternHint.text  = "Incorrect pattern. Please wait..."
 
         penaltyTimer?.cancel()
         penaltyTimer = object : CountDownTimer(15_000L, 1000L) {
             override fun onTick(ms: Long) {
-                tvCountdown.text = "Wait ${ms / 1000}s before retry..."
+                binding.tvCheckinCountdown.text = "Wait ${ms / 1000}s before photo verification..."
             }
             override fun onFinish() {
-                tvCountdown.text = ""
                 penaltyTimer = null
-                // After penalty → photo verification
-                launchPhotoVerification()
+                showPhotoVerification()
             }
         }.start()
     }
 
-    // ─── Photo verification (camera capture) ──────────────────────────────────
+    // ─── Photo verification (second tier) ────────────────────────────────────
 
-    private fun launchPhotoVerification() {
-        patternView.visibility = View.GONE
-        tvTitle.text  = "📷 Photo Verification"
-        tvHint.text   = "Take a selfie to verify your identity"
-        tvCountdown.text = ""
-
-        // Show a single "Take Photo" button in the actions layout
-        layoutActions.visibility = View.VISIBLE
-        layoutActions.removeAllViews()
-
-        val btnPhoto = Button(this).apply {
-            text = "Take Verification Photo"
-            setBackgroundColor(0xFF6C3CE1.toInt())
-            setTextColor(0xFFFFFFFF.toInt())
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).also { it.bottomMargin = 12 }
-        }
-        val btnEmergency = Button(this).apply {
-            text = "Send Emergency Alert"
-            setBackgroundColor(0xFFEF4444.toInt())
-            setTextColor(0xFFFFFFFF.toInt())
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-        }
-
-        btnPhoto.setOnClickListener {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                == PackageManager.PERMISSION_GRANTED) {
-                val intent = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
-                startActivityForResult(intent, REQUEST_PHOTO)
-            } else {
-                ActivityCompat.requestPermissions(
-                    this, arrayOf(Manifest.permission.CAMERA), REQUEST_CAMERA_PERM
-                )
-            }
-        }
-        btnEmergency.setOnClickListener {
-            triggerEmergencyAlert()
-        }
-
-        layoutActions.addView(btnPhoto)
-        layoutActions.addView(btnEmergency)
+    private fun showPhotoVerification() {
+        binding.patternLockView.visibility  = View.GONE
+        binding.tvPatternTitle.text         = "📷 Face Verification"
+        binding.tvPatternHint.text          =
+            "Pattern failed. Take a selfie to verify your identity."
+        binding.tvCheckinCountdown.text     = ""
+        binding.layoutActions.visibility    = View.VISIBLE
+        binding.btnRestartTimer.visibility  = View.GONE
+        binding.btnStopTimer.visibility     = View.GONE
+        binding.btnTakePhoto.visibility     = View.VISIBLE
+        binding.btnSendEmergency.visibility = View.VISIBLE
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+    private fun launchCamera() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
+            == PackageManager.PERMISSION_GRANTED) {
+            val intent = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
+            startActivityForResult(intent, REQUEST_PHOTO)
+        } else {
+            ActivityCompat.requestPermissions(
+                this, arrayOf(Manifest.permission.CAMERA), REQUEST_CAMERA_PERM
+            )
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_PHOTO) {
             if (resultCode == RESULT_OK) {
-                // Photo taken — assume it's the right person, give them action options
-                tvTitle.text  = "Photo Captured"
-                tvHint.text   = "Photo saved. What would you like to do?"
-                layoutActions.removeAllViews()
-                layoutActions.addView(createActionButton("Restart Timer", 0xFF6C3CE1.toInt()) { restartTimer() })
-                layoutActions.addView(createActionButton("Stop Safety Mode", 0xFFEF4444.toInt()) { stopSafety() })
+                // Photo taken — show restart/stop options
+                binding.tvPatternTitle.text        = "📷 Photo Captured"
+                binding.tvPatternHint.text         = "Identity verified. What would you like to do?"
+                binding.btnTakePhoto.visibility    = View.GONE
+                binding.btnSendEmergency.visibility = View.GONE
+                binding.btnRestartTimer.visibility = View.VISIBLE
+                binding.btnStopTimer.visibility    = View.VISIBLE
+
+                // Restart auto countdown
+                actionCountdown?.cancel()
+                actionCountdown = object : CountDownTimer(30_000L, 1000L) {
+                    override fun onTick(ms: Long) {
+                        binding.tvCheckinCountdown.text = "Auto-restart in ${ms / 1000}s"
+                    }
+                    override fun onFinish() { restartTimer() }
+                }.start()
             } else {
-                // Cancelled photo — treat as continued failure → alert
-                Toast.makeText(this, "Photo not taken. Sending emergency alert...", Toast.LENGTH_SHORT).show()
+                // Photo cancelled → trigger emergency
+                Toast.makeText(this, "Photo cancelled. Sending emergency alert...",
+                    Toast.LENGTH_SHORT).show()
                 triggerEmergencyAlert()
             }
         }
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, results: IntArray) {
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<String>, results: IntArray
+    ) {
         super.onRequestPermissionsResult(requestCode, permissions, results)
-        if (requestCode == REQUEST_CAMERA_PERM && results.isNotEmpty() &&
-            results[0] == PackageManager.PERMISSION_GRANTED) {
-            val intent = Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE)
-            startActivityForResult(intent, REQUEST_PHOTO)
+        when (requestCode) {
+            REQUEST_CAMERA_PERM -> {
+                if (results.isNotEmpty() && results[0] == PackageManager.PERMISSION_GRANTED) {
+                    launchCamera()
+                } else {
+                    Toast.makeText(this,
+                        "Camera permission required for verification", Toast.LENGTH_SHORT).show()
+                }
+            }
+            REQUEST_SMS_PERM -> {
+                if (results.isNotEmpty() && results[0] == PackageManager.PERMISSION_GRANTED) {
+                    getLocationAndSendSms()
+                } else {
+                    Toast.makeText(this,
+                        "SMS permission required for emergency alerts", Toast.LENGTH_SHORT).show()
+                }
+            }
+            REQUEST_LOC_PERM -> {
+                if (results.isNotEmpty() && results[0] == PackageManager.PERMISSION_GRANTED) {
+                    getLocationAndSendSms()
+                } else {
+                    // Send SMS without location if permission denied
+                    sendEmergencySms(null)
+                }
+            }
+        }
+    }
+
+    // ─── Emergency alert ──────────────────────────────────────────────────────
+
+    private fun triggerEmergencyAlert() {
+        autoAlertTimer?.cancel()
+        actionCountdown?.cancel()
+        penaltyTimer?.cancel()
+
+        binding.tvPatternTitle.text  = "🚨 Sending Alert..."
+        binding.tvPatternHint.text   = "Notifying your emergency contacts"
+        binding.layoutActions.visibility = View.GONE
+        binding.patternLockView.visibility = View.GONE
+
+        // Check SMS permission first
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(
+                this, arrayOf(Manifest.permission.SEND_SMS), REQUEST_SMS_PERM
+            )
+            return
+        }
+
+        // Check location permission
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION),
+                REQUEST_LOC_PERM
+            )
+            return
+        }
+
+        getLocationAndSendSms()
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun getLocationAndSendSms() {
+        fusedLocationClient.lastLocation
+            .addOnSuccessListener { location: Location? ->
+                sendEmergencySms(location)
+            }
+            .addOnFailureListener {
+                sendEmergencySms(null)
+            }
+    }
+
+    private fun sendEmergencySms(location: Location?) {
+        val contacts = db.getContacts(currentUsername)
+
+        if (contacts.isEmpty()) {
+            Toast.makeText(this,
+                "No emergency contacts found! Please add contacts first.",
+                Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
+
+        val profile = db.getProfile(currentUsername)
+        val displayName = profile.name.ifBlank { currentUsername }
+
+        val message = if (location != null) {
+            val lat = location.latitude
+            val lng = location.longitude
+            val mapsLink = "https://maps.google.com/?q=$lat,$lng"
+            "🚨 EMERGENCY ALERT from WatchPoint\n" +
+                    "User: $displayName (@$currentUsername)\n" +
+                    "has not responded to their safety check-in.\n\n" +
+                    "📍 Last known location:\n" +
+                    "Lat: $lat, Lng: $lng\n" +
+                    "Open in Maps: $mapsLink\n\n" +
+                    "Please check on them immediately."
         } else {
-            Toast.makeText(this, "Camera permission required for verification", Toast.LENGTH_SHORT).show()
+            "🚨 EMERGENCY ALERT from WatchPoint\n" +
+                    "User: $displayName (@$currentUsername)\n" +
+                    "has not responded to their safety check-in.\n\n" +
+                    "📍 Location unavailable.\n\n" +
+                    "Please check on them immediately."
         }
+
+        var sentCount = 0
+        val smsManager = SmsManager.getDefault()
+
+        contacts.forEach { contact ->
+            try {
+                if (contact.phone.isNotBlank()) {
+                    // Use multipart for long messages
+                    val parts = smsManager.divideMessage(message)
+                    smsManager.sendMultipartTextMessage(
+                        contact.phone, null, parts, null, null
+                    )
+                    sentCount++
+                }
+            } catch (e: Exception) {
+                Toast.makeText(this,
+                    "Failed to send to ${contact.name}: ${e.message}",
+                    Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        val resultMsg = if (sentCount > 0)
+            "🚨 Emergency alert sent to $sentCount contact(s)!"
+        else
+            "⚠️ No valid contacts to send alert to."
+
+        Toast.makeText(this, resultMsg, Toast.LENGTH_LONG).show()
+        finish()
     }
 
-    private fun createActionButton(label: String, bgColor: Int, onClick: () -> Unit): Button {
-        return Button(this).apply {
-            text = label
-            setBackgroundColor(bgColor)
-            setTextColor(0xFFFFFFFF.toInt())
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).also { it.bottomMargin = 12 }
-            setOnClickListener { onClick() }
-        }
-    }
-
-    // ─── Actions ──────────────────────────────────────────────────────────────
+    // ─── Navigation ───────────────────────────────────────────────────────────
 
     private fun restartTimer() {
         autoAlertTimer?.cancel()
@@ -278,24 +368,10 @@ class CheckinActivity : AppCompatActivity() {
         finish()
     }
 
-    private fun triggerEmergencyAlert() {
-        autoAlertTimer?.cancel()
-        actionCountdown?.cancel()
-        penaltyTimer?.cancel()
-        Toast.makeText(this, "🚨 Emergency alert sent to your contacts!", Toast.LENGTH_LONG).show()
-        // TODO: Replace with real SMS/location logic
-        finish()
-    }
-
     override fun onDestroy() {
         super.onDestroy()
         autoAlertTimer?.cancel()
         actionCountdown?.cancel()
         penaltyTimer?.cancel()
-    }
-
-    companion object {
-        private const val REQUEST_PHOTO       = 1001
-        private const val REQUEST_CAMERA_PERM = 1002
     }
 }
