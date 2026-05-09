@@ -27,23 +27,27 @@
             android:textSize="22sp"
             android:fontFamily="sans-serif-medium" />
 
-        <!-- Add contact button -->
-        <FrameLayout
+        <!-- Add button — purple background, white text, matches Sign Out style -->
+        <LinearLayout
             android:id="@+id/btnAddContact"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/bg_step_active"
+            android:layout_width="wrap_content"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_btn_primary"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
             android:clickable="true"
             android:focusable="true">
             <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="center"
-                android:text="+"
-                android:textColor="#6C3CE1"
-                android:textSize="22sp"
-                android:textStyle="bold" />
-        </FrameLayout>
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="+ Add"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+
     </LinearLayout>
 
     <!-- SEARCH BAR -->
@@ -63,12 +67,14 @@
             android:gravity="center_vertical"
             android:paddingStart="14dp"
             android:paddingEnd="14dp">
+
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="🔍"
                 android:textSize="14sp"
                 android:layout_marginEnd="8dp" />
+
             <EditText
                 android:id="@+id/etSearch"
                 android:layout_width="match_parent"
@@ -124,7 +130,7 @@
                     android:fontFamily="sans-serif-medium" />
             </LinearLayout>
 
-            <!-- Dynamic contact list container -->
+            <!-- Dynamic contacts rendered here -->
             <LinearLayout
                 android:id="@+id/contactsContainer"
                 android:layout_width="match_parent"
@@ -140,11 +146,13 @@
                 android:gravity="center"
                 android:paddingTop="48dp"
                 android:visibility="gone">
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="👥"
                     android:textSize="48sp" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -153,14 +161,16 @@
                     android:textSize="16sp"
                     android:fontFamily="sans-serif-medium"
                     android:layout_marginTop="12dp" />
+
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Add emergency contacts who will\nbe alerted in case of danger"
+                    android:text="Add emergency contacts who will&#10;be alerted in case of danger"
                     android:textColor="#94A3B8"
                     android:textSize="13sp"
                     android:gravity="center"
                     android:layout_marginTop="8dp" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnAddFirstContact"
                     android:layout_width="wrap_content"
@@ -173,6 +183,7 @@
                     android:textSize="14sp"
                     android:layout_marginTop="20dp"
                     app:cornerRadius="12dp" />
+
             </LinearLayout>
 
         </LinearLayout>
