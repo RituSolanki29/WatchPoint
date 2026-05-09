@@ -30,18 +30,17 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        // Back arrow — go back to onboarding or just finish
         binding.tvBack.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
 
         binding.etUsername.setOnFocusChangeListener { _, _ -> binding.tilUsername.error = null }
         binding.etPassword.setOnFocusChangeListener { _, _ -> binding.tilPassword.error = null }
 
         binding.btnSignIn.setOnClickListener {
-            val username = binding.etUsername.text.toString().trim()
+            val identifier = binding.etUsername.text.toString().trim()
             val password = binding.etPassword.text.toString().trim()
-            if (!validateInputs(username, password)) return@setOnClickListener
+            if (!validateInputs(identifier, password)) return@setOnClickListener
             showLoading(true)
-            loginUser(username, password)
+            loginUser(identifier, password)
         }
 
         binding.tvSignUp.setOnClickListener {
@@ -53,32 +52,45 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun loginUser(username: String, password: String) {
-        val ok = db.loginUser(username, password)
+    private fun loginUser(identifier: String, password: String) {
+        // Try login by username first, then by email
+        val loginResult = db.loginUser(identifier, password)
+            ?: db.loginUserByEmail(identifier, password)
+
         showLoading(false)
 
-        if (ok) {
+        if (loginResult != null) {
             prefs.edit()
                 .putBoolean("is_logged_in", true)
-                .putString("logged_in_username", username)
+                .putString("logged_in_username", loginResult) // resolved actual username
                 .apply()
 
-            Toast.makeText(this, "Welcome back, $username 👋", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Welcome back, $loginResult 👋", Toast.LENGTH_SHORT).show()
             goToHome()
         } else {
-            if (!db.userExists(username)) {
-                binding.tilUsername.error = "Username not found"
+            // Determine which field to highlight for error
+            val identifierIsEmail = android.util.Patterns.EMAIL_ADDRESS.matcher(identifier).matches()
+            if (identifierIsEmail) {
+                if (!db.emailExists(identifier)) {
+                    binding.tilUsername.error = "Email not found"
+                } else {
+                    binding.tilPassword.error = "Incorrect password"
+                }
             } else {
-                binding.tilPassword.error = "Incorrect password"
+                if (!db.userExists(identifier)) {
+                    binding.tilUsername.error = "Username not found"
+                } else {
+                    binding.tilPassword.error = "Incorrect password"
+                }
             }
         }
     }
 
-    private fun validateInputs(username: String, password: String): Boolean {
+    private fun validateInputs(identifier: String, password: String): Boolean {
         binding.tilUsername.error = null
         binding.tilPassword.error = null
 
-        if (username.isEmpty()) { binding.tilUsername.error = "Email is required"; return false }
+        if (identifier.isEmpty()) { binding.tilUsername.error = "Username or Email is required"; return false }
         if (password.isEmpty()) { binding.tilPassword.error = "Password is required"; return false }
         if (password.length < 6) { binding.tilPassword.error = "Minimum 6 characters required"; return false }
         return true

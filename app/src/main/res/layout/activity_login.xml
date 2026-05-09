@@ -45,18 +45,18 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Sign in to continue."
+            android:text="Sign in with your username or email."
             android:textColor="#94A3B8"
             android:textSize="14sp"
             android:layout_marginBottom="36dp" />
 
-        <!-- Email Field -->
+        <!-- Username or Email Field -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilUsername"
             style="@style/WPOutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Email Address"
+            android:hint="Username or Email"
             android:layout_marginBottom="16dp"
             app:boxBackgroundColor="#FFFFFF"
             app:boxStrokeColor="@color/text_input_stroke"
@@ -67,8 +67,9 @@
                 android:id="@+id/etUsername"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:autofillHints="emailAddress"
-                android:inputType="textEmailAddress"
+                android:autofillHints="username"
+                android:inputType="text"
+                android:imeOptions="actionNext"
                 android:textColor="#1A1A2E"
                 android:textColorHint="#94A3B8" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -94,6 +95,7 @@
                 android:layout_height="wrap_content"
                 android:autofillHints="password"
                 android:inputType="textPassword"
+                android:imeOptions="actionDone"
                 android:textColor="#1A1A2E"
                 android:textColorHint="#94A3B8" />
         </com.google.android.material.textfield.TextInputLayout>
