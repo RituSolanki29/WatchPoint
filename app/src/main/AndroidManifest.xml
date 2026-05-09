@@ -56,5 +56,10 @@
             android:exported="false"
             android:showOnLockScreen="true"/>
 
+        <activity android:name=".ui.main.PersonalInfoActivity"
+            android:windowSoftInputMode="adjustResize" />
+
        </application>
+
+
 </manifest>
