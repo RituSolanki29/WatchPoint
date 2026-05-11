@@ -59,7 +59,7 @@
             style="@style/WPOutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="Full Name"
+            android:hint="User Name"
             android:layout_marginBottom="16dp"
             app:boxBackgroundColor="#FFFFFF"
             app:boxStrokeColor="@color/text_input_stroke"
@@ -71,12 +71,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textPersonName"
+                android:imeOptions="actionNext"
                 android:textColor="#1A1A2E"
                 android:textColorHint="#94A3B8" />
         </com.google.android.material.textfield.TextInputLayout>
 
         <!-- Email Field -->
         <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/tilEmail"
             style="@style/WPOutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -92,6 +94,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textEmailAddress"
+                android:imeOptions="actionNext"
                 android:textColor="#1A1A2E"
                 android:textColorHint="#94A3B8" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -116,6 +119,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textPassword"
+                android:imeOptions="actionNext"
                 android:textColor="#1A1A2E"
                 android:textColorHint="#94A3B8" />
         </com.google.android.material.textfield.TextInputLayout>
@@ -140,6 +144,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:inputType="textPassword"
+                android:imeOptions="actionDone"
                 android:textColor="#1A1A2E"
                 android:textColorHint="#94A3B8" />
         </com.google.android.material.textfield.TextInputLayout>

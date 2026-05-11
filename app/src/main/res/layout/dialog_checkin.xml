@@ -6,14 +6,14 @@
     android:orientation="vertical"
     android:background="#F5F5FA">
 
-    <!-- TOP BAR -->
+    <!-- Header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="#6C3CE1"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
-        android:paddingTop="24dp"
+        android:paddingTop="28dp"
         android:paddingBottom="24dp"
         android:orientation="vertical"
         android:gravity="center">
@@ -35,9 +35,10 @@
             android:textColor="#E9D5FF"
             android:textSize="13sp"
             android:layout_marginTop="6dp" />
+
     </LinearLayout>
 
-    <!-- CONTENT AREA -->
+    <!-- Content -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -56,28 +57,31 @@
             android:gravity="center"
             android:layout_marginBottom="20dp" />
 
-        <!-- Pattern Lock -->
+        <!-- Pattern card — hidden when showing actions -->
         <androidx.cardview.widget.CardView
+            android:id="@+id/patternCard"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             app:cardBackgroundColor="#FFFFFF"
             app:cardCornerRadius="20dp"
             app:cardElevation="4dp">
+
             <com.watchpoint.app.ui.main.PatternLockView
                 android:id="@+id/patternLockView"
                 android:layout_width="260dp"
                 android:layout_height="260dp"
                 android:padding="16dp" />
+
         </androidx.cardview.widget.CardView>
 
-        <!-- Actions container — shown after correct pattern OR photo verification -->
+        <!-- Actions shown after correct pattern or photo verification -->
         <LinearLayout
             android:id="@+id/layoutActions"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:visibility="gone"
-            android:layout_marginTop="24dp">
+            android:layout_marginTop="20dp">
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRestartTimer"
@@ -104,42 +108,6 @@
                 android:layout_marginTop="10dp"
                 app:cornerRadius="14dp" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnTakePhoto"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:text="📷 Take Verification Photo"
-                android:textAllCaps="false"
-                android:backgroundTint="#6C3CE1"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:layout_marginTop="10dp"
-                android:visibility="gone"
-                app:cornerRadius="14dp"/>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnSendEmergency"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:text="🚨 Send Emergency Alert"
-                android:textAllCaps="false"
-                android:backgroundTint="#EF4444"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:layout_marginTop="10dp"
-                android:visibility="gone"
-                app:cornerRadius="14dp"/>
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnTestCamera"
-                android:layout_width="match_parent"
-                android:layout_height="54dp"
-                android:text="TEST: Skip to Camera"
-                android:textAllCaps="false"
-                android:backgroundTint="#FF9800"
-                android:textColor="#FFFFFF"
-                app:cornerRadius="14dp"/>
         </LinearLayout>
 
     </LinearLayout>

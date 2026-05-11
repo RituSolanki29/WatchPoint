@@ -91,7 +91,7 @@
                 android:layout_width="28dp"
                 android:layout_height="28dp"
                 android:layout_gravity="bottom|end"
-                android:background="@drawable/bg_cam_badge"
+                android:background="@drawable/bg_camera_badge"
                 android:gravity="center">
                 <ImageView
                     android:layout_width="14dp"

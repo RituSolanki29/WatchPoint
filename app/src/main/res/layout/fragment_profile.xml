@@ -27,18 +27,6 @@
                 android:background="@drawable/bg_circle_profile"
                 android:scaleType="centerCrop"
                 android:src="@drawable/ic_default_avatar" />
-            <LinearLayout
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:layout_gravity="bottom|end"
-                android:background="@drawable/bg_cam_badge"
-                android:gravity="center">
-                <ImageView
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
-                    android:src="@android:drawable/ic_menu_camera"
-                    android:tint="#6C3CE1" />
-            </LinearLayout>
         </FrameLayout>
 
         <TextView
