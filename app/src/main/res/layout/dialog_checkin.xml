@@ -1,71 +1,115 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
-    android:background="#0B0F1A"
-    android:padding="20dp">
+    android:background="#F5F5FA">
 
-    <!-- Title -->
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Draw pattern to confirm"
-        android:textColor="#F0F4FF"
-        android:textSize="18sp"
-        android:textStyle="bold"/>
-
-    <!-- Countdown -->
-    <TextView
-        android:id="@+id/tvCheckinCountdown"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Alert sends in 60s"
-        android:textColor="#FF4B6E"
-        android:layout_marginTop="8dp"/>
-
-    <!-- Pattern Hint (FIXED) -->
-    <TextView
-        android:id="@+id/tvPatternHint"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text=""
-        android:textColor="#FF4B6E"
-        android:layout_marginTop="6dp"/>
-
-    <!-- Pattern Lock -->
-    <com.watchpoint.app.ui.main.PatternLockView
-        android:id="@+id/patternLockView"
-        android:layout_width="260dp"
-        android:layout_height="260dp"
-        android:layout_marginTop="20dp"/>
-
-    <!-- Actions (FIXED) -->
+    <!-- Header -->
     <LinearLayout
-        android:id="@+id/layoutActions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="#6C3CE1"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="28dp"
+        android:paddingBottom="24dp"
         android:orientation="vertical"
-        android:visibility="gone"
-        android:layout_marginTop="20dp">
+        android:gravity="center">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRestartTimer"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:text="I am safe"
-            android:backgroundTint="#C8F24A"
-            android:textColor="#0B0F1A"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnStopTimer"
-            android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:text="Stop Safety Mode"
-            android:backgroundTint="#FF4B6E"
+        <TextView
+            android:id="@+id/tvPatternTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Check-in Required"
             android:textColor="#FFFFFF"
-            android:layout_marginTop="10dp"/>
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvCheckinCountdown"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text=""
+            android:textColor="#E9D5FF"
+            android:textSize="13sp"
+            android:layout_marginTop="6dp" />
+
+    </LinearLayout>
+
+    <!-- Content -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:id="@+id/tvPatternHint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Draw your pattern to confirm you're safe"
+            android:textColor="#1A1A2E"
+            android:textSize="15sp"
+            android:gravity="center"
+            android:layout_marginBottom="20dp" />
+
+        <!-- Pattern card — hidden when showing actions -->
+        <androidx.cardview.widget.CardView
+            android:id="@+id/patternCard"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:cardBackgroundColor="#FFFFFF"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="4dp">
+
+            <com.watchpoint.app.ui.main.PatternLockView
+                android:id="@+id/patternLockView"
+                android:layout_width="260dp"
+                android:layout_height="260dp"
+                android:padding="16dp" />
+
+        </androidx.cardview.widget.CardView>
+
+        <!-- Actions shown after correct pattern or photo verification -->
+        <LinearLayout
+            android:id="@+id/layoutActions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone"
+            android:layout_marginTop="20dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnRestartTimer"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:text="✓  Restart Timer"
+                android:textAllCaps="false"
+                android:backgroundTint="#6C3CE1"
+                android:textColor="#FFFFFF"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                app:cornerRadius="14dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnStopTimer"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:text="Stop Safety Mode"
+                android:textAllCaps="false"
+                android:backgroundTint="#FEE2E2"
+                android:textColor="#EF4444"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:layout_marginTop="10dp"
+                app:cornerRadius="14dp" />
+
+        </LinearLayout>
+
     </LinearLayout>
 
 </LinearLayout>

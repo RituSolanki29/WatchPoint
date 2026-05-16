@@ -3,10 +3,11 @@ package com.watchpoint.app.ui.main
 import android.content.Intent
 import android.content.SharedPreferences
 import android.os.Bundle
-import android.os.CountDownTimer
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import com.watchpoint.app.R
+import com.watchpoint.app.data.DatabaseHelper
 import com.watchpoint.app.databinding.ActivityHomeBinding
 import com.watchpoint.app.ui.auth.LoginActivity
 
@@ -14,12 +15,19 @@ class HomeActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityHomeBinding
     private lateinit var prefs: SharedPreferences
-    private var isSafetyModeOn = false
-    private var countDownTimer: CountDownTimer? = null
+    private lateinit var db: DatabaseHelper
+    private lateinit var currentUsername: String
 
-    companion object {
-        const val TIMER_DURATION = 15 * 60 * 1000L // 15 minutes in milliseconds
-    }
+    private val purple = 0xFF6C3CE1.toInt()
+    private val grey   = 0xFF94A3B8.toInt()
+
+    // Lateinit so they are created inside onCreate, not at class init time
+    private lateinit var homeFragment:     HomeFragment
+    private lateinit var profileFragment:  ProfileFragment
+    private lateinit var peopleFragment:   PeopleFragment
+    private lateinit var settingsFragment: SettingsFragment
+
+    private var activeIndex = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -27,97 +35,144 @@ class HomeActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         prefs = getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
-        val savedMinutes = prefs.getInt("timer_minutes", 15)
-        val timerDuration = savedMinutes * 60 * 1000L
+        db = DatabaseHelper(this)
+        currentUsername = prefs.getString("logged_in_username", "") ?: ""
 
-        val username = prefs.getString("name", "User") ?: "User"
-        binding.tvWelcome.text = getString(R.string.welcome_text, username)
+        if (currentUsername.isEmpty()) { doLogout(); return }
 
-        // Profile Icon
-        binding.ivProfileIcon.setOnClickListener {
-            Toast.makeText(this, "Profile coming soon!", Toast.LENGTH_SHORT).show()
-        }
+        // Instantiate fragments here, not at class level
+        homeFragment     = HomeFragment()
+        profileFragment  = ProfileFragment()
+        peopleFragment   = PeopleFragment()
+        settingsFragment = SettingsFragment()
 
-        // Safety Mode Toggle
-        binding.btnSafetyMode.setOnClickListener {
-            isSafetyModeOn = !isSafetyModeOn
-            if (isSafetyModeOn) {
-                startSafetyMode()
-            } else {
-                stopSafetyMode()
+        // Add all fragments once — hidden by default, home visible
+        supportFragmentManager.beginTransaction().apply {
+            add(binding.fragmentContainer.id, homeFragment,     "home")
+            add(binding.fragmentContainer.id, profileFragment,  "profile")
+            add(binding.fragmentContainer.id, peopleFragment,   "people")
+            add(binding.fragmentContainer.id, settingsFragment, "settings")
+            hide(profileFragment)
+            hide(peopleFragment)
+            hide(settingsFragment)
+        }.commitNow()
+
+        updateNavColors(0)
+
+        binding.navHome.setOnClickListener     { switchTab(0) }
+        binding.navProfile.setOnClickListener  { switchTab(1) }
+        binding.navPeople.setOnClickListener   { switchTab(2) }
+        binding.navSettings.setOnClickListener { switchTab(3) }
+        binding.btnSOS.setOnClickListener      { triggerSOS() }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (activeIndex != 0) switchTab(0) else finish()
             }
-        }
+        })
 
-        // Verification Setup
-        binding.btnVerificationSetup.setOnClickListener {
-            startActivity(Intent(this, VerificationSetupActivity::class.java))
-        }
-
-        // Emergency Button
-        binding.btnEmergency.setOnClickListener {
-            Toast.makeText(this, "Emergency Alert Triggered!", Toast.LENGTH_SHORT).show()
-        }
-
-        // Logout
-        binding.tvLogout.setOnClickListener {
-            stopSafetyMode()
-            prefs.edit()
-                .putBoolean("is_logged_in", false)
-                .apply()
-            startActivity(Intent(this, LoginActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            })
-            finish()
-        }
+        handleIncomingIntents()
     }
 
-    private fun startSafetyMode() {
-        // Update UI
-        binding.btnSafetyMode.text = "Safety Mode: ON"
-        binding.btnSafetyMode.setBackgroundColor(0xFF1B5E20.toInt())
-        binding.tvStatus.text = "Safety monitoring active"
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntents()
+    }
 
-        // Start countdown
-        val savedMinutes = prefs.getInt("timer_minutes", 15)
-        val timerDuration = savedMinutes * 60 * 1000L
-        countDownTimer = object : CountDownTimer(timerDuration, 1000) {
-            override fun onTick(millisUntilFinished: Long) {
-                val minutes = millisUntilFinished / 1000 / 60
-                val seconds = millisUntilFinished / 1000 % 60
-                binding.tvTimer.text = "⏱ Next check-in: %02d:%02d".format(minutes, seconds)
+    private fun handleIncomingIntents() {
+        if (intent.getBooleanExtra("activate_timer", false)) {
+            val minutes = intent.getIntExtra("interval_minutes", 15)
+            switchTab(0)
+            binding.fragmentContainer.post {
+                homeFragment.activateSafetyMode(minutes)
             }
+            intent.removeExtra("activate_timer")
+        }
+        if (intent.getBooleanExtra("stop_safety", false)) {
+            switchTab(0)
+            homeFragment.forceDeactivate()
+            intent.removeExtra("stop_safety")
+        }
+    }
 
-            override fun onFinish() {
-                // Timer ended — launch pattern verification
-                binding.tvTimer.text = "⏱ Next check-in: 00:00"
-                launchPatternVerification()
+    fun switchTab(index: Int) {
+        if (index == activeIndex) return
+        val current = fragmentAt(activeIndex)
+        val target  = fragmentAt(index)
+        activeIndex = index
+        supportFragmentManager.beginTransaction()
+            .hide(current)
+            .show(target)
+            .commit()
+        updateNavColors(index)
+    }
+
+    private fun fragmentAt(index: Int) = when (index) {
+        0    -> homeFragment
+        1    -> profileFragment
+        2    -> peopleFragment
+        3    -> settingsFragment
+        else -> homeFragment
+    }
+
+    private fun updateNavColors(active: Int) {
+        binding.navHomeIcon.setTextColor(grey);     binding.navHomeLabel.setTextColor(grey)
+        binding.navProfileIcon.setTextColor(grey);  binding.navProfileLabel.setTextColor(grey)
+        binding.navPeopleIcon.setTextColor(grey);   binding.navPeopleLabel.setTextColor(grey)
+        binding.navSettingsIcon.setTextColor(grey); binding.navSettingsLabel.setTextColor(grey)
+
+        when (active) {
+            0 -> { binding.navHomeIcon.setTextColor(purple);     binding.navHomeLabel.setTextColor(purple) }
+            1 -> { binding.navProfileIcon.setTextColor(purple);  binding.navProfileLabel.setTextColor(purple) }
+            2 -> { binding.navPeopleIcon.setTextColor(purple);   binding.navPeopleLabel.setTextColor(purple) }
+            3 -> { binding.navSettingsIcon.setTextColor(purple); binding.navSettingsLabel.setTextColor(purple) }
+        }
+    }
+
+    private fun triggerSOS() {
+        AlertDialog.Builder(this)
+            .setTitle("🚨 Send Emergency Alert?")
+            .setMessage("This will notify your emergency contacts immediately. Continue?")
+            .setPositiveButton("Send Alert") { _, _ ->
+                Toast.makeText(this, "🚨 Emergency alert sent!", Toast.LENGTH_LONG).show()
             }
-        }.start()
-
-        Toast.makeText(this, "Safety Mode Activated", Toast.LENGTH_SHORT).show()
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
-    private fun stopSafetyMode() {
-        // Cancel timer
-        countDownTimer?.cancel()
-        countDownTimer = null
-
-        // Reset UI
-        binding.btnSafetyMode.text = "Safety Mode: OFF"
-        binding.btnSafetyMode.setBackgroundColor(0xFF1F2A44.toInt())
-        binding.tvStatus.text = "Safety monitoring inactive"
-        binding.tvTimer.text = "⏱ Next check-in: --:--"
-
-        isSafetyModeOn = false
+    fun requestLogout() {
+        if (homeFragment.isSafetyActive()) {
+            AlertDialog.Builder(this)
+                .setTitle("Safety Mode is Active")
+                .setMessage("The safety timer is running. Stop it and sign out?")
+                .setPositiveButton("Stop & Sign Out") { _, _ ->
+                    homeFragment.forceDeactivate()
+                    doLogout()
+                }
+                .setNegativeButton("Keep Running", null)
+                .show()
+        } else {
+            AlertDialog.Builder(this)
+                .setTitle("Sign Out")
+                .setMessage("Are you sure you want to sign out?")
+                .setPositiveButton("Sign Out") { _, _ -> doLogout() }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
     }
 
-    private fun launchPatternVerification() {
-        Toast.makeText(this, "Time to verify you're safe!", Toast.LENGTH_SHORT).show()
-        startActivity(Intent(this, PatternVerificationActivity::class.java))
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        countDownTimer?.cancel() // Always clean up timer
+    fun doLogout() {
+        prefs.edit()
+            .putBoolean("is_logged_in", false)
+            .remove("logged_in_username")
+            .remove("safety_active")
+            .remove("safety_minutes")
+            .remove("safety_end_ms")
+            .apply()
+        startActivity(Intent(this, LoginActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        })
+        finish()
     }
 }

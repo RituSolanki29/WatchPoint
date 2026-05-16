@@ -1,21 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Permissions -->
     <uses-permission android:name="android.permission.INTERNET"/>
-
-    <!-- Camera -->
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.CAMERA"/>
-    <uses-feature
-        android:name="android.hardware.camera"
-        android:required="false"/>
-
-    <!-- Storage -->
-    <uses-permission
-        android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="32"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
+    <uses-permission android:name="android.permission.SEND_SMS"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-feature android:name="android.hardware.telephony" android:required="false"/>
 
     <application
         android:allowBackup="true"
@@ -25,38 +23,45 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.WatchPoint">
 
-        <!-- Login Screen (Launcher Activity) -->
+        <!-- SPLASH — launcher entry point -->
         <activity
-            android:name=".ui.auth.LoginActivity"
+            android:name=".ui.auth.SplashActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
-
+            android:theme="@style/Theme.WatchPoint">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-
         </activity>
 
-        <!-- Register Screen -->
+        <activity android:name=".ui.auth.OnboardingActivity" android:exported="false"/>
+
+        <activity
+            android:name=".ui.auth.LoginActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
+
         <activity
             android:name=".ui.auth.RegisterActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"/>
 
-        <!-- Home Dashboard -->
+        <!-- Main shell — hosts all fragments via bottom nav -->
         <activity
             android:name=".ui.main.HomeActivity"
-            android:exported="false"/>
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"/>
 
-        <!-- Profile Screen -->
+        <activity android:name=".ui.main.PatternSetupActivity" android:exported="false"/>
+
         <activity
-            android:name=".ui.main.ProfileActivity"
-            android:exported="false"/>
-
-        <activity android:name=".ui.main.PatternSetupActivity"/>
-        <activity android:name=".ui.main.CheckinActivity"
+            android:name=".ui.main.CheckinActivity"
+            android:exported="false"
             android:showOnLockScreen="true"/>
 
-    </application>
+        <activity android:name=".ui.main.PersonalInfoActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+
+       </application>
 </manifest>

@@ -1,54 +1,168 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
-    android:background="#0B0F1A"
-    android:padding="20dp">
+    android:background="#F5F5FA">
 
-    <!-- Title -->
-    <TextView
-        android:id="@+id/tvPatternTitle"
+    <!-- Purple header banner -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="200dp"
+        android:background="#6C3CE1"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp">
+
+        <!-- Shield icon -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="🛡"
+            android:textSize="42sp"
+            android:layout_marginBottom="12dp" />
+
+        <!-- Title -->
+        <TextView
+            android:id="@+id/tvPatternTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Set check-in pattern"
+            android:textColor="#FFFFFF"
+            android:textSize="22sp"
+            android:fontFamily="sans-serif-medium"
+            android:gravity="center" />
+
+        <!-- Subtitle -->
+        <TextView
+            android:id="@+id/tvPatternSubtitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Draw a pattern (connect 4+ dots)"
+            android:textColor="#C4B5FD"
+            android:textSize="13sp"
+            android:layout_marginTop="6dp"
+            android:gravity="center" />
+
+    </LinearLayout>
+
+    <!-- Step indicators -->
+    <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Set check-in pattern"
-        android:textColor="#F0F4FF"
-        android:textSize="18sp"
-        android:textStyle="bold" />
+        android:orientation="horizontal"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="4dp"
+        android:gravity="center">
 
-    <!-- Subtitle -->
-    <TextView
-        android:id="@+id/tvPatternSubtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Draw a pattern (connect 4+ dots)"
-        android:textColor="#8B96B0"
-        android:textSize="13sp"
-        android:layout_marginTop="6dp" />
+        <TextView
+            android:id="@+id/stepDot1"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:text="1"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_step_active"
+            android:textColor="#FFFFFF"
+            android:layout_marginEnd="10dp" />
 
-    <!-- Hint / Error -->
+        <!-- Connector line -->
+        <View
+            android:layout_width="32dp"
+            android:layout_height="2dp"
+            android:background="#E2E8F0"
+            android:layout_marginEnd="10dp"
+            android:layout_gravity="center_vertical" />
+
+        <TextView
+            android:id="@+id/stepDot2"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:gravity="center"
+            android:text="2"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:background="@drawable/bg_step_inactive"
+            android:textColor="#94A3B8" />
+
+    </LinearLayout>
+
+    <!-- Hint / Error text -->
     <TextView
         android:id="@+id/tvPatternHint"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
         android:text=""
-        android:textColor="#FF4B6E"
-        android:layout_marginTop="6dp" />
+        android:textColor="#EF4444"
+        android:textSize="13sp"
+        android:layout_marginTop="8dp"
+        android:minHeight="20dp" />
 
-    <!-- Pattern Lock -->
-    <com.watchpoint.app.ui.main.PatternLockView
-        android:id="@+id/patternLockView"
-        android:layout_width="280dp"
-        android:layout_height="280dp"
-        android:layout_marginTop="20dp" />
+    <!-- Pattern Lock inside a card -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        app:cardBackgroundColor="#FFFFFF"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="4dp">
 
-    <!-- Clear Button -->
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnPatternClear"
+        <com.watchpoint.app.ui.main.PatternLockView
+            android:id="@+id/patternLockView"
+            android:layout_width="280dp"
+            android:layout_height="280dp"
+            android:padding="16dp" />
+
+    </androidx.cardview.widget.CardView>
+
+    <!-- Spacer -->
+    <View
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:text="Clear"
-        android:layout_marginTop="16dp" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Buttons -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="40dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPatternClear"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="12dp"
+            android:text="Clear"
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            android:textColor="#6C3CE1"
+            android:backgroundTint="#EDE8FB"
+            android:elevation="0dp"
+            app:cornerRadius="14dp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPatternCancel"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_weight="1"
+            android:text="Cancel"
+            android:textAllCaps="false"
+            android:textSize="15sp"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#EF4444"
+            android:elevation="0dp"
+            app:cornerRadius="14dp" />
+
+    </LinearLayout>
 
 </LinearLayout>

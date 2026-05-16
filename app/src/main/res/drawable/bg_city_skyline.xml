@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="160dp"
+    android:viewportWidth="400"
+    android:viewportHeight="160">
+
+    <!-- Sky gradient fade -->
+    <path
+        android:pathData="M0,40 L400,40 L400,160 L0,160 Z"
+        android:fillColor="#EDE8FB"
+        android:fillAlpha="0.3" />
+
+    <!-- City buildings silhouette - left cluster -->
+    <path
+        android:pathData="M0,160 L0,100 L20,100 L20,85 L30,85 L30,75 L40,75 L40,90 L50,90 L50,70 L55,70 L55,65 L60,65 L60,55 L65,55 L65,60 L70,60 L70,80 L80,80 L80,95 L90,95 L90,85 L100,85 L100,160 Z"
+        android:fillColor="#D4C8F8"
+        android:fillAlpha="0.5" />
+
+    <!-- City buildings silhouette - right cluster -->
+    <path
+        android:pathData="M300,160 L300,90 L310,90 L310,75 L320,75 L320,65 L330,65 L330,55 L335,55 L335,50 L340,50 L340,60 L345,60 L345,70 L350,70 L350,80 L360,80 L360,90 L370,90 L370,100 L380,100 L380,88 L390,88 L390,95 L400,95 L400,160 Z"
+        android:fillColor="#D4C8F8"
+        android:fillAlpha="0.5" />
+
+    <!-- City buildings silhouette - center cluster -->
+    <path
+        android:pathData="M120,160 L120,105 L135,105 L135,88 L145,88 L145,78 L155,78 L155,68 L165,68 L165,55 L170,55 L170,45 L175,45 L175,55 L180,55 L180,65 L190,65 L190,80 L200,80 L200,70 L205,70 L205,60 L210,60 L210,72 L220,72 L220,85 L235,85 L235,95 L245,95 L245,108 L260,108 L260,160 Z"
+        android:fillColor="#C4B5FD"
+        android:fillAlpha="0.4" />
+
+</vector>
