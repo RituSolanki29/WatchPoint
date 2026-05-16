@@ -119,7 +119,6 @@ class HomeFragment : Fragment() {
     private fun startPatternSetupFlow() {
         TimerSetupBottomSheet { minutes ->
             intervalMinutes = minutes
-            db.savePattern(currentUsername, "")
             startActivity(Intent(requireContext(), PatternSetupActivity::class.java).apply {
                 putExtra("interval_minutes", intervalMinutes)
                 putExtra("username", currentUsername)
@@ -179,7 +178,7 @@ class HomeFragment : Fragment() {
         isSafetyModeActive = false
         countDownTimer?.cancel()
         clearTimerState()
-        db.savePattern(currentUsername, "")
+
 
         binding.btnSafetyMode.text = "Activate Safety Mode"
         binding.btnSafetyMode.backgroundTintList =

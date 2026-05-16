@@ -121,11 +121,16 @@ class DatabaseHelper(context: Context) :
     )
 
     fun saveProfile(username: String, name: String, phone: String, address: String) {
-        val cv = ContentValues().apply {
-            put("username", username); put("name", name)
-            put("phone", phone); put("address", address)
-        }
-        writableDatabase.insertWithOnConflict("profiles", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
+        val db = writableDatabase
+        // Ensure row exists first
+        db.execSQL(
+            "INSERT OR IGNORE INTO profiles (username) VALUES (?)", arrayOf(username)
+        )
+        // Update only name, phone, address — never touch photo or pattern
+        db.execSQL(
+            "UPDATE profiles SET name=?, phone=?, address=? WHERE username=?",
+            arrayOf(name, phone, address, username)
+        )
     }
 
     fun savePhoto(username: String, base64: String) {
