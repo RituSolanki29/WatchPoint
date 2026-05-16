@@ -21,11 +21,11 @@ class HomeActivity : AppCompatActivity() {
     private val purple = 0xFF6C3CE1.toInt()
     private val grey   = 0xFF94A3B8.toInt()
 
-    // Lateinit so they are created inside onCreate, not at class init time
     private lateinit var homeFragment:     HomeFragment
     private lateinit var profileFragment:  ProfileFragment
     private lateinit var peopleFragment:   PeopleFragment
     private lateinit var settingsFragment: SettingsFragment
+    private lateinit var mapFragment:      MapFragment
 
     private var activeIndex = 0
 
@@ -35,26 +35,27 @@ class HomeActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         prefs = getSharedPreferences("watchpoint_prefs", MODE_PRIVATE)
-        db = DatabaseHelper(this)
+        db    = DatabaseHelper(this)
         currentUsername = prefs.getString("logged_in_username", "") ?: ""
 
         if (currentUsername.isEmpty()) { doLogout(); return }
 
-        // Instantiate fragments here, not at class level
         homeFragment     = HomeFragment()
         profileFragment  = ProfileFragment()
         peopleFragment   = PeopleFragment()
         settingsFragment = SettingsFragment()
+        mapFragment      = MapFragment()
 
-        // Add all fragments once — hidden by default, home visible
         supportFragmentManager.beginTransaction().apply {
             add(binding.fragmentContainer.id, homeFragment,     "home")
             add(binding.fragmentContainer.id, profileFragment,  "profile")
             add(binding.fragmentContainer.id, peopleFragment,   "people")
             add(binding.fragmentContainer.id, settingsFragment, "settings")
+            add(binding.fragmentContainer.id, mapFragment,      "map")
             hide(profileFragment)
             hide(peopleFragment)
             hide(settingsFragment)
+            hide(mapFragment)
         }.commitNow()
 
         updateNavColors(0)
@@ -62,7 +63,8 @@ class HomeActivity : AppCompatActivity() {
         binding.navHome.setOnClickListener     { switchTab(0) }
         binding.navProfile.setOnClickListener  { switchTab(1) }
         binding.navPeople.setOnClickListener   { switchTab(2) }
-        binding.navSettings.setOnClickListener { switchTab(3) }
+        binding.navMap.setOnClickListener      { switchTab(3) }
+        binding.navSettings.setOnClickListener { switchTab(4) }
         binding.btnSOS.setOnClickListener      { triggerSOS() }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -112,21 +114,28 @@ class HomeActivity : AppCompatActivity() {
         0    -> homeFragment
         1    -> profileFragment
         2    -> peopleFragment
-        3    -> settingsFragment
+        3    -> mapFragment
+        4    -> settingsFragment
         else -> homeFragment
     }
 
     private fun updateNavColors(active: Int) {
-        binding.navHomeIcon.setTextColor(grey);     binding.navHomeLabel.setTextColor(grey)
-        binding.navProfileIcon.setTextColor(grey);  binding.navProfileLabel.setTextColor(grey)
-        binding.navPeopleIcon.setTextColor(grey);   binding.navPeopleLabel.setTextColor(grey)
-        binding.navSettingsIcon.setTextColor(grey); binding.navSettingsLabel.setTextColor(grey)
+        // Reset all to grey
+        listOf(
+            binding.navHomeIcon,     binding.navHomeLabel,
+            binding.navProfileIcon,  binding.navProfileLabel,
+            binding.navPeopleIcon,   binding.navPeopleLabel,
+            binding.navMapIcon,      binding.navMapLabel,
+            binding.navSettingsIcon, binding.navSettingsLabel
+        ).forEach { it.setTextColor(grey) }
 
+        // Highlight active
         when (active) {
             0 -> { binding.navHomeIcon.setTextColor(purple);     binding.navHomeLabel.setTextColor(purple) }
             1 -> { binding.navProfileIcon.setTextColor(purple);  binding.navProfileLabel.setTextColor(purple) }
             2 -> { binding.navPeopleIcon.setTextColor(purple);   binding.navPeopleLabel.setTextColor(purple) }
-            3 -> { binding.navSettingsIcon.setTextColor(purple); binding.navSettingsLabel.setTextColor(purple) }
+            3 -> { binding.navMapIcon.setTextColor(purple);      binding.navMapLabel.setTextColor(purple) }
+            4 -> { binding.navSettingsIcon.setTextColor(purple); binding.navSettingsLabel.setTextColor(purple) }
         }
     }
 
