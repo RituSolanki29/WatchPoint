@@ -1,27 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.coordinatorlayout.widget.CoordinatorLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:orientation="vertical"
     android:background="#F5F5FA">
 
+    <!-- Fragment content area -->
     <FrameLayout
         android:id="@+id/fragmentContainer"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:paddingBottom="72dp" />
+        android:layout_height="0dp"
+        android:layout_weight="1" />
 
+    <!-- ── Bottom Nav Bar — 6 equal slots ── -->
     <LinearLayout
         android:id="@+id/bottomNavBar"
         android:layout_width="match_parent"
-        android:layout_height="72dp"
-        android:layout_gravity="bottom"
+        android:layout_height="68dp"
         android:background="#FFFFFF"
         android:elevation="16dp"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:weightSum="6">
 
-        <!-- Home -->
+        <!-- 1. Home -->
         <LinearLayout
             android:id="@+id/navHome"
             android:layout_width="0dp"
@@ -36,20 +38,20 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="⌂"
-                android:textSize="22sp"
+                android:textSize="20sp"
                 android:textColor="#6C3CE1" />
             <TextView
                 android:id="@+id/navHomeLabel"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Home"
-                android:textSize="10sp"
+                android:textSize="9sp"
                 android:textColor="#6C3CE1"
                 android:textStyle="bold"
                 android:layout_marginTop="2dp" />
         </LinearLayout>
 
-        <!-- Profile -->
+        <!-- 2. Profile -->
         <LinearLayout
             android:id="@+id/navProfile"
             android:layout_width="0dp"
@@ -71,18 +73,64 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Profile"
-                android:textSize="10sp"
+                android:textSize="9sp"
                 android:textColor="#94A3B8"
                 android:layout_marginTop="2dp" />
         </LinearLayout>
 
-        <!-- SOS centre space -->
-        <FrameLayout
+        <!-- 3. Contacts -->
+        <LinearLayout
+            android:id="@+id/navPeople"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1" />
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
+            <TextView
+                android:id="@+id/navPeopleIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="👥"
+                android:textSize="20sp"
+                android:textColor="#94A3B8" />
+            <TextView
+                android:id="@+id/navPeopleLabel"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Contacts"
+                android:textSize="9sp"
+                android:textColor="#94A3B8"
+                android:layout_marginTop="2dp" />
+        </LinearLayout>
 
-        <!-- Map -->
+        <!-- 4. SOS -->
+        <LinearLayout
+            android:id="@+id/btnSOS"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:clickable="true"
+            android:focusable="true">
+            <FrameLayout
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_emergency_fab">
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="SOS"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+        </LinearLayout>
+
+        <!-- 5. Map -->
         <LinearLayout
             android:id="@+id/navMap"
             android:layout_width="0dp"
@@ -104,39 +152,12 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Map"
-                android:textSize="10sp"
+                android:textSize="9sp"
                 android:textColor="#94A3B8"
                 android:layout_marginTop="2dp" />
         </LinearLayout>
 
-        <!-- People -->
-        <LinearLayout
-            android:id="@+id/navPeople"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:clickable="true"
-            android:focusable="true">
-            <TextView
-                android:id="@+id/navPeopleIcon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="👥"
-                android:textSize="20sp"
-                android:textColor="#94A3B8" />
-            <TextView
-                android:id="@+id/navPeopleLabel"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="People"
-                android:textSize="10sp"
-                android:textColor="#94A3B8"
-                android:layout_marginTop="2dp" />
-        </LinearLayout>
-
-        <!-- Settings -->
+        <!-- 6. Settings -->
         <LinearLayout
             android:id="@+id/navSettings"
             android:layout_width="0dp"
@@ -158,32 +179,11 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Settings"
-                android:textSize="10sp"
+                android:textSize="9sp"
                 android:textColor="#94A3B8"
                 android:layout_marginTop="2dp" />
         </LinearLayout>
 
     </LinearLayout>
 
-    <!-- SOS FAB -->
-    <FrameLayout
-        android:id="@+id/btnSOS"
-        android:layout_width="62dp"
-        android:layout_height="62dp"
-        android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="20dp"
-        android:background="@drawable/bg_emergency_fab"
-        android:elevation="24dp"
-        android:clickable="true"
-        android:focusable="true">
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:text="SOS"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-    </FrameLayout>
-
-</androidx.coordinatorlayout.widget.CoordinatorLayout>
+</LinearLayout>

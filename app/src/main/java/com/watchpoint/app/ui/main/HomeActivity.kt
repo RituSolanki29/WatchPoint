@@ -27,6 +27,7 @@ class HomeActivity : AppCompatActivity() {
     private lateinit var settingsFragment: SettingsFragment
     private lateinit var mapFragment:      MapFragment
 
+    // Tab order: 0=Home, 1=Profile, 2=Contacts, 3=Map, 4=Settings
     private var activeIndex = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,16 +51,17 @@ class HomeActivity : AppCompatActivity() {
             add(binding.fragmentContainer.id, homeFragment,     "home")
             add(binding.fragmentContainer.id, profileFragment,  "profile")
             add(binding.fragmentContainer.id, peopleFragment,   "people")
-            add(binding.fragmentContainer.id, settingsFragment, "settings")
             add(binding.fragmentContainer.id, mapFragment,      "map")
+            add(binding.fragmentContainer.id, settingsFragment, "settings")
             hide(profileFragment)
             hide(peopleFragment)
-            hide(settingsFragment)
             hide(mapFragment)
+            hide(settingsFragment)
         }.commitNow()
 
         updateNavColors(0)
 
+        // Tab order: Home → Profile → Contacts → [SOS] → Map → Settings
         binding.navHome.setOnClickListener     { switchTab(0) }
         binding.navProfile.setOnClickListener  { switchTab(1) }
         binding.navPeople.setOnClickListener   { switchTab(2) }
@@ -129,7 +131,7 @@ class HomeActivity : AppCompatActivity() {
             binding.navSettingsIcon, binding.navSettingsLabel
         ).forEach { it.setTextColor(grey) }
 
-        // Highlight active
+        // Highlight active tab
         when (active) {
             0 -> { binding.navHomeIcon.setTextColor(purple);     binding.navHomeLabel.setTextColor(purple) }
             1 -> { binding.navProfileIcon.setTextColor(purple);  binding.navProfileLabel.setTextColor(purple) }
