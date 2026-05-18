@@ -58,6 +58,7 @@ class CheckinActivity : AppCompatActivity() {
     private var inactivityAlert: CountDownTimer? = null
     private var inactivityFinal: CountDownTimer? = null
     private var actionCountdown: CountDownTimer? = null
+    private var photoCountdown: CountDownTimer? = null
 
     // Sound / vibration
     private var mediaPlayer: MediaPlayer? = null
@@ -283,11 +284,13 @@ class CheckinActivity : AppCompatActivity() {
 
         tvTitle.text     = "📷 Photo Verification"
         tvHint.text      = "Take a selfie to verify your identity"
-        tvCountdown.text = ""
+        tvCountdown.text = "⏱ 30s to complete or alert is sent"
 
         val profilePhoto = db.getProfile(currentUsername).photo
 
         val btnPhoto = createBtn("Take Verification Photo", 0xFF6C3CE1.toInt()) {
+            // Cancel countdown while camera is open
+            photoCountdown?.cancel()
             launchCamera()
         }
         val btnEmergency = createBtn("Send Emergency Alert", 0xFFEF4444.toInt()) {
@@ -308,6 +311,23 @@ class CheckinActivity : AppCompatActivity() {
 
         layoutActions.addView(btnEmergency)
         urgentVibrate()
+
+        // 30 second countdown — auto trigger emergency if no response
+        photoCountdown?.cancel()
+        photoCountdown = object : CountDownTimer(30_000L, 1000L) {
+            override fun onTick(ms: Long) {
+                if (currentPhase != Phase.PHOTO) return
+                tvCountdown.text = "⏱ ${ms / 1000}s to take photo or alert is sent"
+                // Urgent pulse every 10s
+                if (ms / 1000 % 10 == 0L && ms / 1000 > 0) urgentVibrate()
+            }
+            override fun onFinish() {
+                if (currentPhase == Phase.PHOTO) {
+                    tvCountdown.text = "⏱ Time's up!"
+                    triggerEmergencyAlert()
+                }
+            }
+        }.start()
     }
 
     private fun launchCamera() {
@@ -683,6 +703,7 @@ class CheckinActivity : AppCompatActivity() {
         inactivityAlert?.cancel()
         inactivityFinal?.cancel()
         actionCountdown?.cancel()
+        photoCountdown?.cancel()
         beepHandler?.removeCallbacks(beepRunnable ?: return)
     }
 

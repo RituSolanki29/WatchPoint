@@ -10,6 +10,11 @@ import androidx.appcompat.app.AppCompatActivity
 import com.watchpoint.app.data.DatabaseHelper
 import com.watchpoint.app.databinding.ActivityHomeBinding
 import com.watchpoint.app.ui.auth.LoginActivity
+import android.Manifest
+import android.content.pm.PackageManager
+import android.location.Location
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
 class HomeActivity : AppCompatActivity() {
 
@@ -76,6 +81,10 @@ class HomeActivity : AppCompatActivity() {
         })
 
         handleIncomingIntents()
+    }
+    companion object {
+        private const val SOS_SMS_PERM = 4001
+        private const val SOS_LOC_PERM = 4002
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -144,12 +153,144 @@ class HomeActivity : AppCompatActivity() {
     private fun triggerSOS() {
         AlertDialog.Builder(this)
             .setTitle("🚨 Send Emergency Alert?")
-            .setMessage("This will notify your emergency contacts immediately. Continue?")
-            .setPositiveButton("Send Alert") { _, _ ->
-                Toast.makeText(this, "🚨 Emergency alert sent!", Toast.LENGTH_LONG).show()
+            .setMessage(
+                "This will immediately send your current location " +
+                        "to all your emergency contacts via SMS.\n\nContinue?"
+            )
+            .setPositiveButton("Send Now") { _, _ ->
+                sendSosAlert()
             }
             .setNegativeButton("Cancel", null)
             .show()
+    }
+
+    private fun sendSosAlert() {
+        // Check SMS permission
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.SEND_SMS)
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.SEND_SMS),
+                SOS_SMS_PERM
+            )
+            return
+        }
+
+        // Check location permission
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ),
+                SOS_LOC_PERM
+            )
+            return
+        }
+
+        // Show sending indicator
+        Toast.makeText(this, "📍 Getting location...", Toast.LENGTH_SHORT).show()
+        getSosLocationAndSend()
+    }
+
+    @android.annotation.SuppressLint("MissingPermission")
+    private fun getSosLocationAndSend() {
+        val fusedLocationClient =
+            com.google.android.gms.location.LocationServices
+                .getFusedLocationProviderClient(this)
+
+        fusedLocationClient.lastLocation
+            .addOnSuccessListener { location -> dispatchSosSms(location) }
+            .addOnFailureListener { dispatchSosSms(null) }
+    }
+
+    private fun dispatchSosSms(location: android.location.Location?) {
+        val contacts = db.getContacts(currentUsername)
+
+        if (contacts.isEmpty()) {
+            Toast.makeText(
+                this,
+                "⚠️ No emergency contacts found! Add contacts first.",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
+        val profile     = db.getProfile(currentUsername)
+        val displayName = profile.name.ifBlank { currentUsername }
+
+        val message = if (location != null) {
+            val lat      = location.latitude
+            val lng      = location.longitude
+            val mapsLink = "https://maps.google.com/?q=$lat,$lng"
+            "🚨 SOS ALERT - WatchPoint\n" +
+                    "User: $displayName (@$currentUsername)\n" +
+                    "needs immediate help!\n\n" +
+                    "📍 Current Location:\n" +
+                    "Lat: $lat\nLng: $lng\n" +
+                    "Maps: $mapsLink\n\n" +
+                    "Please respond immediately."
+        } else {
+            "🚨 SOS ALERT - WatchPoint\n" +
+                    "User: $displayName (@$currentUsername)\n" +
+                    "needs immediate help!\n\n" +
+                    "📍 Location unavailable.\n\n" +
+                    "Please respond immediately."
+        }
+
+        val smsManager = if (android.os.Build.VERSION.SDK_INT
+            >= android.os.Build.VERSION_CODES.S) {
+            requireNotNull(getSystemService(android.telephony.SmsManager::class.java))
+        } else {
+            @Suppress("DEPRECATION")
+            android.telephony.SmsManager.getDefault()
+        }
+
+        var sentCount = 0
+        contacts.forEach { contact ->
+            try {
+                if (contact.phone.isNotBlank()) {
+                    val parts = smsManager.divideMessage(message)
+                    smsManager.sendMultipartTextMessage(
+                        contact.phone, null, parts, null, null
+                    )
+                    sentCount++
+                    android.util.Log.d("SOS_SEND", "SOS sent to ${contact.name} at ${contact.phone}")
+                }
+            } catch (e: Exception) {
+                android.util.Log.e("SOS_SEND", "Failed for ${contact.name}: ${e.message}")
+            }
+        }
+
+        val resultMsg = if (sentCount > 0)
+            "🚨 SOS sent to $sentCount contact(s)!"
+        else
+            "⚠️ Failed to send SOS. Check contacts and SMS permission."
+
+        Toast.makeText(this, resultMsg, Toast.LENGTH_LONG).show()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        results: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, results)
+        val granted = results.isNotEmpty() &&
+                results[0] == PackageManager.PERMISSION_GRANTED
+        when (requestCode) {
+            SOS_SMS_PERM -> {
+                if (granted) sendSosAlert()
+                else Toast.makeText(this,
+                    "SMS permission required to send SOS", Toast.LENGTH_SHORT).show()
+            }
+            SOS_LOC_PERM -> {
+                // Even if location denied, send SMS without location
+                getSosLocationAndSend()
+            }
+        }
     }
 
     fun requestLogout() {
