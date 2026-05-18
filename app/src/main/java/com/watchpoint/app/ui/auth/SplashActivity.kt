@@ -8,12 +8,14 @@ import android.os.Looper
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import com.watchpoint.app.R
+import com.google.firebase.analytics.FirebaseAnalytics
 
 class SplashActivity : AppCompatActivity() {
 
     private lateinit var prefs: SharedPreferences
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        FirebaseAnalytics.getInstance(this).logEvent("app_opened", null)
         super.onCreate(savedInstanceState)
         window.setFlags(
             WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
