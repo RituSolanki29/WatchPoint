@@ -67,7 +67,7 @@ class CheckinActivity : AppCompatActivity() {
     private var beepRunnable: Runnable? = null
 
     // Phase tracking
-    private enum class Phase { PATTERN, INACTIVITY_ALERT, INACTIVITY_FINAL, ACTION, PHOTO }
+    private enum class Phase { PATTERN, INACTIVITY_ALERT, ACTION, PHOTO }
     private var currentPhase = Phase.PATTERN
 
     companion object {
@@ -181,32 +181,16 @@ class CheckinActivity : AppCompatActivity() {
                 tvCountdown.text = "⚠️ Respond within ${ms / 1000}s or alerts escalate!"
             }
             override fun onFinish() {
-                if (currentPhase == Phase.INACTIVITY_ALERT) startInactivityFinalPhase()
+                if (currentPhase == Phase.INACTIVITY_ALERT) {
+                    stopSound()
+                    startPhotoVerification()
+                }
             }
         }.start()
     }
 
     // ── PHASE 2b: Final warning ───────────────────────────────────────────────
 
-    private fun startInactivityFinalPhase() {
-        currentPhase = Phase.INACTIVITY_FINAL
-        inactivityAlert?.cancel()
-
-        tvTitle.text = "🚨 LAST WARNING"
-        tvHint.text  = "Draw pattern NOW or photo verification will begin"
-
-        inactivityFinal?.cancel()
-        inactivityFinal = object : CountDownTimer(ALERT_PHASE_MS, 1000L) {
-            override fun onTick(ms: Long) {
-                if (currentPhase != Phase.INACTIVITY_FINAL) return
-                tvCountdown.text = "🚨 Photo verification in ${ms / 1000}s!"
-            }
-            override fun onFinish() {
-                stopSound()
-                startPhotoVerification()
-            }
-        }.start()
-    }
 
     // ── Pattern drawn ─────────────────────────────────────────────────────────
 
@@ -616,8 +600,7 @@ class CheckinActivity : AppCompatActivity() {
         beepHandler = android.os.Handler(mainLooper)
         beepRunnable = object : Runnable {
             override fun run() {
-                if (currentPhase == Phase.PATTERN || currentPhase == Phase.INACTIVITY_ALERT
-                    || currentPhase == Phase.INACTIVITY_FINAL) {
+                if (currentPhase == Phase.PATTERN || currentPhase == Phase.INACTIVITY_ALERT) {
                     playShortBeep()
                     beepHandler?.postDelayed(this, 5000L)
                 }
@@ -631,8 +614,7 @@ class CheckinActivity : AppCompatActivity() {
         beepHandler = android.os.Handler(mainLooper)
         beepRunnable = object : Runnable {
             override fun run() {
-                if (currentPhase == Phase.INACTIVITY_ALERT
-                    || currentPhase == Phase.INACTIVITY_FINAL) {
+                if (currentPhase == Phase.INACTIVITY_ALERT) {
                     playShortBeep()
                     pulseVibrate()
                     beepHandler?.postDelayed(this, 3000L)

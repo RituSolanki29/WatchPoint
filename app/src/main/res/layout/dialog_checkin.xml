@@ -13,7 +13,7 @@
         android:background="#6C3CE1"
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
-        android:paddingTop="28dp"
+        android:paddingTop="40dp"
         android:paddingBottom="24dp"
         android:orientation="vertical"
         android:gravity="center">
