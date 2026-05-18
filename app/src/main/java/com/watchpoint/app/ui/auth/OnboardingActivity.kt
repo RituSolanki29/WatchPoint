@@ -26,17 +26,17 @@ class OnboardingActivity : AppCompatActivity() {
     private val slides = listOf(
         OnboardingSlide(
             title = "Secure What\nMatters Most",
-            subtitle = "Monitor your surroundings in real-time and get instant alerts for better safety.",
+            subtitle = "Use smart safety tools, emergency alerts, and check-ins to stay prepared in uncertain situations.",
             illustrationRes = R.drawable.ic_onboarding_shield
         ),
         OnboardingSlide(
             title = "Real-Time\nAlerts & Updates",
-            subtitle = "Stay informed with instant notifications so you're always one step ahead of danger.",
+            subtitle = "Stay informed with quick notifications and emergency updates when safety matters most.",
             illustrationRes = R.drawable.ic_onboarding_shield
         ),
         OnboardingSlide(
-            title = "Your Safety,\nOur Priority",
-            subtitle = "WatchPoint gives you peace of mind with smart, always-on protection wherever you are.",
+            title = "Stay Connected\nDuring Emergencies",
+            subtitle = "Quick alerts, safety check-ins, and emergency contact support when you need assistance.",
             illustrationRes = R.drawable.ic_onboarding_shield
         )
     )
@@ -116,7 +116,7 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun goToLogin() {
         prefs.edit().putBoolean("onboarding_shown", true).apply()
-        startActivity(Intent(this, LoginActivity::class.java))
+        startActivity(Intent(this, GuidelinesActivity::class.java))
         finish()
     }
 

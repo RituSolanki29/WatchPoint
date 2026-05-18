@@ -130,11 +130,7 @@ class SettingsFragment : Fragment() {
                 ?.hasVibrator() == true
         }
 
-        binding.tvPermVibrationStatus.text =
-            if (hasVibrator) "✅ Available" else "❌ Not available on this device"
-        binding.tvPermVibrationStatus.setTextColor(
-            if (hasVibrator) 0xFF4CAF50.toInt() else 0xFFEF4444.toInt()
-        )
+
     }
 
     private fun updatePermissionRow(
@@ -228,14 +224,8 @@ class SettingsFragment : Fragment() {
             Toast.makeText(requireContext(),
                 "Security settings coming soon", Toast.LENGTH_SHORT).show()
         }
-        binding.rowNotifSettings.setOnClickListener {
-            Toast.makeText(requireContext(),
-                "Notification settings coming soon", Toast.LENGTH_SHORT).show()
-        }
-        binding.rowCameraSettings.setOnClickListener {
-            Toast.makeText(requireContext(),
-                "Camera settings coming soon", Toast.LENGTH_SHORT).show()
-        }
+
+
         binding.rowAbout.setOnClickListener {
             AlertDialog.Builder(requireContext())
                 .setTitle("About WatchPoint")

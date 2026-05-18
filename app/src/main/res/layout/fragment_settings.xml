@@ -6,35 +6,47 @@
     android:background="#F5F5FA"
     android:orientation="vertical">
 
-    <!-- TOP BAR -->
+    <!-- HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:paddingTop="20dp"
-        android:paddingBottom="16dp">
+        android:background="#6C3CE1"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingTop="48dp"
+        android:paddingBottom="26dp">
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Settings"
-            android:textColor="#1A1A2E"
-            android:textSize="22sp"
+            android:textColor="#FFFFFF"
+            android:textSize="26sp"
             android:fontFamily="sans-serif-medium" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Manage your WatchPoint preferences and permissions."
+            android:textColor="#DAD6FF"
+            android:textSize="13sp"
+            android:layout_marginTop="6dp" />
+
     </LinearLayout>
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:scrollbars="none">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Permissions card -->
+            <!-- PERMISSIONS CARD -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -42,12 +54,12 @@
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <!-- Card Title -->
                     <TextView
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -56,98 +68,47 @@
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-medium"
                         android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
                         android:paddingTop="14dp"
-                        android:paddingBottom="4dp"/>
+                        android:paddingBottom="6dp" />
 
-                    <!-- Camera -->
-                    <LinearLayout
-                        android:id="@+id/rowPermCamera"
-                        android:layout_width="match_parent"
-                        android:layout_height="58dp"
-                        android:orientation="horizontal"
-                        android:gravity="center_vertical"
-                        android:paddingStart="18dp"
-                        android:paddingEnd="18dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:background="?attr/selectableItemBackground">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="📷"
-                            android:textSize="18sp"
-                            android:layout_marginEnd="14dp"/>
-                        <LinearLayout
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:orientation="vertical">
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Camera"
-                                android:textColor="#1A1A2E"
-                                android:textSize="14sp"/>
-                            <TextView
-                                android:id="@+id/tvPermCameraStatus"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Checking..."
-                                android:textSize="11sp"
-                                android:layout_marginTop="2dp"/>
-                        </LinearLayout>
-                        <TextView
-                            android:id="@+id/btnPermCamera"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Enable"
-                            android:textColor="#6C3CE1"
-                            android:textSize="12sp"
-                            android:fontFamily="sans-serif-medium"
-                            android:visibility="gone"/>
-                    </LinearLayout>
-
-                    <View android:layout_width="match_parent" android:layout_height="0.5dp"
-                        android:layout_marginStart="52dp" android:background="#F0F0F0"/>
-
-                    <!-- Location -->
+                    <!-- LOCATION -->
                     <LinearLayout
                         android:id="@+id/rowPermLocation"
                         android:layout_width="match_parent"
-                        android:layout_height="58dp"
+                        android:layout_height="64dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
+                        android:background="?attr/selectableItemBackground"
                         android:clickable="true"
-                        android:focusable="true"
-                        android:background="?attr/selectableItemBackground">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="📍"
-                            android:textSize="18sp"
-                            android:layout_marginEnd="14dp"/>
+                        android:focusable="true">
+
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Location"
                                 android:textColor="#1A1A2E"
-                                android:textSize="14sp"/>
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-medium" />
+
                             <TextView
                                 android:id="@+id/tvPermLocationStatus"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Checking..."
+                                android:textColor="#94A3B8"
                                 android:textSize="11sp"
-                                android:layout_marginTop="2dp"/>
+                                android:layout_marginTop="2dp" />
+
                         </LinearLayout>
+
                         <TextView
                             android:id="@+id/btnPermLocation"
                             android:layout_width="wrap_content"
@@ -156,49 +117,55 @@
                             android:textColor="#6C3CE1"
                             android:textSize="12sp"
                             android:fontFamily="sans-serif-medium"
-                            android:visibility="gone"/>
+                            android:visibility="gone" />
+
                     </LinearLayout>
 
-                    <View android:layout_width="match_parent" android:layout_height="0.5dp"
-                        android:layout_marginStart="52dp" android:background="#F0F0F0"/>
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="0.5dp"
+                        android:layout_marginStart="18dp"
+                        android:layout_marginEnd="18dp"
+                        android:background="#F1F1F1" />
 
                     <!-- SMS -->
                     <LinearLayout
                         android:id="@+id/rowPermSms"
                         android:layout_width="match_parent"
-                        android:layout_height="58dp"
+                        android:layout_height="64dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
                         android:paddingStart="18dp"
                         android:paddingEnd="18dp"
+                        android:background="?attr/selectableItemBackground"
                         android:clickable="true"
-                        android:focusable="true"
-                        android:background="?attr/selectableItemBackground">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="💬"
-                            android:textSize="18sp"
-                            android:layout_marginEnd="14dp"/>
+                        android:focusable="true">
+
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="SMS (Emergency Alerts)"
+                                android:text="SMS Alerts"
                                 android:textColor="#1A1A2E"
-                                android:textSize="14sp"/>
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-medium" />
+
                             <TextView
                                 android:id="@+id/tvPermSmsStatus"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Checking..."
+                                android:textColor="#94A3B8"
                                 android:textSize="11sp"
-                                android:layout_marginTop="2dp"/>
+                                android:layout_marginTop="2dp" />
+
                         </LinearLayout>
+
                         <TextView
                             android:id="@+id/btnPermSms"
                             android:layout_width="wrap_content"
@@ -207,52 +174,187 @@
                             android:textColor="#6C3CE1"
                             android:textSize="12sp"
                             android:fontFamily="sans-serif-medium"
-                            android:visibility="gone"/>
+                            android:visibility="gone" />
+
                     </LinearLayout>
 
-                    <View android:layout_width="match_parent" android:layout_height="0.5dp"
-                        android:layout_marginStart="52dp" android:background="#F0F0F0"/>
-
-                    <!-- Vibration -->
-                    <LinearLayout
-                        android:id="@+id/rowPermVibration"
+                    <View
                         android:layout_width="match_parent"
-                        android:layout_height="58dp"
+                        android:layout_height="0.5dp"
+                        android:layout_marginStart="18dp"
+                        android:layout_marginEnd="18dp"
+                        android:background="#F1F1F1" />
+
+                    <!-- CAMERA -->
+                    <LinearLayout
+                        android:id="@+id/rowPermCamera"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
                         android:orientation="horizontal"
                         android:gravity="center_vertical"
                         android:paddingStart="18dp"
-                        android:paddingEnd="18dp">
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="📳"
-                            android:textSize="18sp"
-                            android:layout_marginEnd="14dp"/>
+                        android:paddingEnd="18dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true">
+
                         <LinearLayout
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
                             android:orientation="vertical">
+
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Vibration"
+                                android:text="Camera"
                                 android:textColor="#1A1A2E"
-                                android:textSize="14sp"/>
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-medium" />
+
                             <TextView
-                                android:id="@+id/tvPermVibrationStatus"
+                                android:id="@+id/tvPermCameraStatus"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:text="Checking..."
+                                android:textColor="#94A3B8"
+                                android:textSize="11sp"
+                                android:layout_marginTop="2dp" />
+
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/btnPermCamera"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Enable"
+                            android:textColor="#6C3CE1"
+                            android:textSize="12sp"
+                            android:fontFamily="sans-serif-medium"
+                            android:visibility="gone" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
+            </androidx.cardview.widget.CardView>
+
+            <!-- GENERAL SETTINGS -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:cardBackgroundColor="#FFFFFF"
+                app:cardCornerRadius="16dp"
+                app:cardElevation="1dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <!-- GENERAL -->
+                    <LinearLayout
+                        android:id="@+id/rowGeneral"
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="General"
+                                android:textColor="#1A1A2E"
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-medium" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Manage app appearance and preferences"
+                                android:textColor="#94A3B8"
                                 android:textSize="11sp"
                                 android:layout_marginTop="2dp"/>
+
                         </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="›"
+                            android:textColor="#94A3B8"
+                            android:textSize="20sp"/>
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="0.5dp"
+                        android:layout_marginStart="18dp"
+                        android:layout_marginEnd="18dp"
+                        android:background="#F1F1F1" />
+
+                    <!-- SECURITY -->
+                    <LinearLayout
+                        android:id="@+id/rowSecuritySettings"
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Security"
+                                android:textColor="#1A1A2E"
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-medium" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Privacy and protection settings"
+                                android:textColor="#94A3B8"
+                                android:textSize="11sp"
+                                android:layout_marginTop="2dp"/>
+
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="›"
+                            android:textColor="#94A3B8"
+                            android:textSize="20sp"/>
                     </LinearLayout>
 
                 </LinearLayout>
+
             </androidx.cardview.widget.CardView>
 
-            <!-- General settings card -->
+            <!-- ABOUT + HELP -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -260,81 +362,105 @@
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp">
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical">
 
-                    <LinearLayout android:id="@+id/rowGeneral" android:layout_width="match_parent" android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="18dp" android:paddingEnd="18dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="⚙" android:textSize="18sp" android:textColor="#6C3CE1" android:layout_marginEnd="14dp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="General" android:textColor="#1A1A2E" android:textSize="14sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="#94A3B8" android:textSize="20sp" />
+                    <!-- ABOUT -->
+                    <LinearLayout
+                        android:id="@+id/rowAbout"
+                        android:layout_width="match_parent"
+                        android:layout_height="58dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="About WatchPoint"
+                            android:textColor="#1A1A2E"
+                            android:textSize="14sp" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="›"
+                            android:textColor="#94A3B8"
+                            android:textSize="20sp"/>
                     </LinearLayout>
 
-                    <View android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_marginStart="52dp" android:background="#F0F0F0" />
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="0.5dp"
+                        android:layout_marginStart="18dp"
+                        android:layout_marginEnd="18dp"
+                        android:background="#F1F1F1" />
 
-                    <LinearLayout android:id="@+id/rowSecuritySettings" android:layout_width="match_parent" android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="18dp" android:paddingEnd="18dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔒" android:textSize="18sp" android:layout_marginEnd="14dp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Security" android:textColor="#1A1A2E" android:textSize="14sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="#94A3B8" android:textSize="20sp" />
-                    </LinearLayout>
+                    <!-- HELP -->
+                    <LinearLayout
+                        android:id="@+id/rowHelp"
+                        android:layout_width="match_parent"
+                        android:layout_height="72dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:paddingStart="18dp"
+                        android:paddingEnd="18dp"
+                        android:background="?attr/selectableItemBackground"
+                        android:clickable="true"
+                        android:focusable="true">
 
-                    <View android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_marginStart="52dp" android:background="#F0F0F0" />
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
 
-                    <LinearLayout android:id="@+id/rowNotifSettings" android:layout_width="match_parent" android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="18dp" android:paddingEnd="18dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔔" android:textSize="18sp" android:layout_marginEnd="14dp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Notifications" android:textColor="#1A1A2E" android:textSize="14sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="#94A3B8" android:textSize="20sp" />
-                    </LinearLayout>
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Help &amp; Support"
+                                android:textColor="#1A1A2E"
+                                android:textSize="14sp"
+                                android:fontFamily="sans-serif-medium" />
 
-                    <View android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_marginStart="52dp" android:background="#F0F0F0" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="FAQs, troubleshooting and support"
+                                android:textColor="#94A3B8"
+                                android:textSize="11sp"
+                                android:layout_marginTop="2dp"/>
 
-                    <LinearLayout android:id="@+id/rowCameraSettings" android:layout_width="match_parent" android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="18dp" android:paddingEnd="18dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="📷" android:textSize="18sp" android:layout_marginEnd="14dp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Camera Settings" android:textColor="#1A1A2E" android:textSize="14sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="#94A3B8" android:textSize="20sp" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="›"
+                            android:textColor="#94A3B8"
+                            android:textSize="20sp"/>
                     </LinearLayout>
 
                 </LinearLayout>
+
             </androidx.cardview.widget.CardView>
 
-            <!-- About card -->
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:cardBackgroundColor="#FFFFFF"
-                app:cardCornerRadius="16dp"
-                app:cardElevation="1dp">
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <LinearLayout android:id="@+id/rowAbout" android:layout_width="match_parent" android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="18dp" android:paddingEnd="18dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🛡" android:textSize="18sp" android:layout_marginEnd="14dp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="About WatchPoint" android:textColor="#1A1A2E" android:textSize="14sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="#94A3B8" android:textSize="20sp" />
-                    </LinearLayout>
-
-                    <View android:layout_width="match_parent" android:layout_height="0.5dp" android:layout_marginStart="52dp" android:background="#F0F0F0" />
-
-                    <LinearLayout android:id="@+id/rowHelp" android:layout_width="match_parent" android:layout_height="58dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="18dp" android:paddingEnd="18dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="❓" android:textSize="18sp" android:layout_marginEnd="14dp" />
-                        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Help &amp; Support" android:textColor="#1A1A2E" android:textSize="14sp" />
-                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="›" android:textColor="#94A3B8" android:textSize="20sp" />
-                    </LinearLayout>
-
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-
-            <!-- Delete Account -->
+            <!-- DELETE ACCOUNT -->
             <androidx.cardview.widget.CardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="#FFFFFF"
                 app:cardCornerRadius="16dp"
                 app:cardElevation="1dp">
+
                 <LinearLayout
                     android:id="@+id/rowDeleteAccount"
                     android:layout_width="match_parent"
@@ -343,14 +469,30 @@
                     android:gravity="center_vertical"
                     android:paddingStart="18dp"
                     android:paddingEnd="18dp"
+                    android:background="?attr/selectableItemBackground"
                     android:clickable="true"
-                    android:focusable="true"
-                    android:background="?attr/selectableItemBackground">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🗑" android:textSize="18sp" android:layout_marginEnd="14dp" />
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Delete Account" android:textColor="#EF4444" android:textSize="14sp" android:fontFamily="sans-serif-medium" />
+                    android:focusable="true">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Delete Account"
+                        android:textColor="#EF4444"
+                        android:textSize="14sp"
+                        android:fontFamily="sans-serif-medium"/>
+
                 </LinearLayout>
+
             </androidx.cardview.widget.CardView>
 
+            <!-- BOTTOM SPACE -->
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="30dp"/>
+
         </LinearLayout>
+
     </ScrollView>
+
 </LinearLayout>

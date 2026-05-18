@@ -51,15 +51,8 @@ class HomeFragment : Fragment() {
         binding.btnSafetyMode.setOnClickListener {
             if (isSafetyModeActive) promptDeactivate() else startPatternSetupFlow()
         }
-        binding.cardPeople.setOnClickListener {
-            (activity as? HomeActivity)?.switchTab(1)
-        }
-        binding.cardAlerts.setOnClickListener {
-            Toast.makeText(requireContext(), "No new alerts", Toast.LENGTH_SHORT).show()
-        }
-        binding.cardDevices.setOnClickListener {
-            showIntervalPicker()
-        }
+
+
         binding.btnLogout.setOnClickListener {
             (activity as? HomeActivity)?.requestLogout()
         }
@@ -133,7 +126,6 @@ class HomeFragment : Fragment() {
         }
         TimerSetupBottomSheet { minutes ->
             intervalMinutes = minutes
-            binding.tvIntervalStat.text = "$minutes min"
         }.show(parentFragmentManager, "IntervalPicker")
     }
 
@@ -158,7 +150,6 @@ class HomeFragment : Fragment() {
         binding.tvRingStatus.setTextColor(0xFF6C3CE1.toInt())
         binding.tvSafetyLabel.text = "Safety ON"
         binding.tvSafetyLabel.setTextColor(0xFF6C3CE1.toInt())
-        binding.tvIntervalStat.text = "$minutes min"
         binding.countdownRing.isActive = true
     }
 
@@ -189,7 +180,6 @@ class HomeFragment : Fragment() {
         binding.tvSafetyLabel.text = "Safety OFF"
         binding.tvSafetyLabel.setTextColor(0xFF1A1A2E.toInt())
         binding.tvTimer.text = "--:--"
-        binding.tvIntervalStat.text = "-- min"
         binding.tvCheckinInfo.text = "Tap button below to activate"
         binding.countdownRing.setProgress(1f)
         binding.countdownRing.isActive = false
@@ -231,7 +221,6 @@ class HomeFragment : Fragment() {
         val displayName = if (profile.name.isNotBlank()) profile.name else currentUsername
         binding.tvWelcome.text = "Hello, $displayName! 👋"
         val contactCount = db.getContactCount(currentUsername)
-        binding.tvContactCount.text = "$contactCount Contacts"
     }
 
     override fun onDestroyView() {

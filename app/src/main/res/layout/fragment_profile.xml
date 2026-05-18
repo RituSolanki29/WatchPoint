@@ -9,6 +9,7 @@
     <!-- Purple header banner -->
     <LinearLayout
         android:layout_width="match_parent"
+        android:paddingTop="42dp"
         android:layout_height="200dp"
         android:background="#6C3CE1"
         android:gravity="center"
