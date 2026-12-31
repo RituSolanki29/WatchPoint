@@ -82,6 +82,48 @@ WatchPoint/
 
 *Note: The structure above is illustrative. Update it to match the actual repository.*
 
+## Technical Implementation
+
+### 1. Inactivity Detection
+- Monitors user activity to identify prolonged inactivity.
+- Initiates the safety verification workflow when the configured inactivity threshold is reached.
+- Helps identify situations where users may require assistance.
+
+### 2. Multi-Step Verification
+- Implements a verification process before initiating emergency workflows.
+- Allows users to confirm their safety.
+- Triggers the emergency response workflow when verification is unsuccessful.
+
+### 3. Emergency SOS
+- Provides a manual emergency trigger.
+- Allows users to request assistance without waiting for inactivity detection.
+- Connects the SOS functionality with the emergency response workflow.
+
+### 4. Proximity-Based Communication
+- Integrates Google Nearby Connections for proximity-based communication.
+- Supports communication with nearby volunteer devices.
+- Enables the application to facilitate nearby emergency alerts.
+
+### 5. Emergency Contact Management
+- Supports primary and secondary emergency contacts.
+- Organizes emergency contact information for use during emergency workflows.
+
+### 6. Local Data Persistence
+- Uses Android SharedPreferences for local application data storage.
+- Maintains relevant user preferences and application settings.
+
+## Development Challenges
+
+Some of the key engineering areas involved in this project include:
+
+- Implementing reliable inactivity detection.
+- Managing emergency verification workflows.
+- Handling proximity-based device communication.
+- Managing application state and locally stored information.
+- Coordinating emergency workflows across different application components.
+
+
+
 ## Installation and Setup
 
 1. Clone the repository:
