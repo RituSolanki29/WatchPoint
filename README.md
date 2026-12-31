@@ -40,6 +40,30 @@ The application aims to identify potentially critical situations, verify user in
 5. Emergency alerts are sent through the configured notification mechanisms.
 6. Nearby volunteers can be notified through proximity-based communication.
 
+
+## System Architecture
+
+The WatchPoint application follows a modular Android architecture that integrates activity monitoring, emergency verification, local data management, and proximity-based communication.
+
+```mermaid
+flowchart TD
+    A["User Interaction"] --> B["Android Application (Kotlin)"]
+    B --> C["Activity Monitoring"]
+    C --> D["Inactivity Detection"]
+    D --> E["Multi-Step Verification"]
+    E --> F{"User Responds?"}
+    F -->|Yes| G["Reset Monitoring"]
+    F -->|No| H["Emergency Response"]
+    B --> I["Manual SOS"]
+    I --> H
+    H --> J["Emergency Contacts"]
+    H --> K["Nearby Connections"]
+    K --> L["Nearby Volunteers"]
+    B --> M["SharedPreferences"]
+    M --> N["Local Application Data"]
+```
+
+
 ## Project Structure
 
 ```text
