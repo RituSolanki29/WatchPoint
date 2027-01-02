@@ -13,7 +13,6 @@
 
 ---
 
-
 ## Overview
 
 WatchPoint is a smart preventive and emergency safety application designed to enhance personal safety through inactivity detection, multi-step verification, and proximity-based emergency alerts.
